@@ -56,7 +56,7 @@ public class CambiarEstatusProyectoHandler(
 
         if (command.Accion == AccionesProyecto.Autorizar && estado.Folio is null)
         {
-            var folio = await folios.GenerarAsync($"PRY-{DateTime.Today.Year}", cancellationToken: cancellationToken);
+            var folio = await folios.GenerarAsync("PRY", cancellationToken: cancellationToken);
             await repositorio.AsignarFolioProyectoAsync(command.IdProyecto, folio, cancellationToken);
         }
 

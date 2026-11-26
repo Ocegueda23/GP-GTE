@@ -44,7 +44,7 @@ public class CrearTicketHandler(
         var usuario = await proveedorUsuario.ObtenerAsync(cancellationToken)
             ?? throw new ForbiddenException("La identidad actual no esta registrada como usuario de GTE.");
 
-        var folio = await folios.GenerarAsync($"TKT-{DateTime.Today.Year}", cancellationToken: cancellationToken);
+        var folio = await folios.GenerarAsync("TKT", cancellationToken: cancellationToken);
 
         var sla = await repositorio.ObtenerSlaVigenteAsync(command.Datos.IdPrioridad, cancellationToken);
         DateTime? fechaLimiteRespuesta = null;
