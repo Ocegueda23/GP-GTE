@@ -163,7 +163,7 @@ export function EvaluacionResponsablePage() {
 
   return (
     <Box sx={{ p: 2 }}>
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 2 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", mb: 2, flexWrap: "wrap", rowGap: 1.5 }}>
         <Button size="small" startIcon={<ArrowBackIcon />} onClick={() => navegar("/centro-mando")}>
           Centro de Mando
         </Button>
@@ -204,7 +204,7 @@ export function EvaluacionResponsablePage() {
                 </Stack>
               </Grid>
               <Grid size={{ xs: 12, md: 5 }}>
-                <Stack direction="row" spacing={2} sx={{ alignItems: "baseline", flexWrap: "wrap", rowGap: 1 }}>
+                <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: "baseline", flexWrap: "wrap", rowGap: 1 }}>
                   <Typography sx={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1, color: tonoSemaforo(datos.semaforo) }}>
                     {formatearValor(datos.scoreGeneral)}
                   </Typography>

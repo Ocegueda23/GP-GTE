@@ -112,7 +112,7 @@ export function DetallePage() {
       <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ justifyContent: "space-between" }}>
           <Box>
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+            <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>{item.folio}</Typography>
               <Chip size="small" label={item.tipo} variant="outlined" />
               <Chip size="small" label={item.estatus}

@@ -56,7 +56,7 @@ export function DetalleArticuloPublicoPage() {
 
         {articulo.data && (
           <>
-            <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+            <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
               <Typography variant="h4" sx={{ fontWeight: 700 }}>{articulo.data.titulo}</Typography>
               {articulo.data.esGlosario && (
                 <Chip size="small" label="Glosario" color="secondary" variant="outlined" />

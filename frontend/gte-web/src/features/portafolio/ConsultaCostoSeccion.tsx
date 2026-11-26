@@ -68,7 +68,7 @@ export function ConsultaCostoSeccion() {
   return (
     <Box sx={{ mt: 4 }}>
       <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>Consulta de costo</Typography>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", rowGap: 1.5, alignItems: "center", mb: 2 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", rowGap: 1.5, alignItems: "center", mb: 2 }}>
         <ToggleButtonGroup size="small" exclusive value={agruparPor}
           onChange={(_, v: AgruparCosto | null) => { if (v) setAgruparPor(v); }}>
           {(Object.keys(ETIQUETA) as AgruparCosto[]).map((k) => (
@@ -80,7 +80,7 @@ export function ConsultaCostoSeccion() {
         <TextField size="small" type="date" label="Hasta" value={hasta} onChange={(e) => setHasta(e.target.value)}
           slotProps={{ inputLabel: { shrink: true } }} sx={{ width: 160 }} />
       </Stack>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", rowGap: 1.5, mb: 2 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", rowGap: 1.5, mb: 2 }}>
         <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")}
           opciones={[{ valor: "", etiqueta: "Todos" }, ...opcionesProyecto]} sx={{ minWidth: { xs: "100%", sm: 220 } }} />
         <ComboBuscable label="Sprint" value={idSprint} onChange={(v) => setIdSprint(v as number | "")}

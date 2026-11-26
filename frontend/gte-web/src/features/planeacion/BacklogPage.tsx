@@ -100,7 +100,7 @@ export function BacklogPage() {
             opciones={(catalogos.data?.proyectos ?? []).map((p) => ({
               valor: p.id, etiqueta: `${p.clave} - ${p.nombre}`,
             }))}
-            sx={{ minWidth: 420 }}
+            sx={{ minWidth: { xs: 0, sm: 420 }, width: { xs: "100%", sm: "auto" } }}
           />
         </Stack>
         {backlog.isLoading && <LinearProgress />}

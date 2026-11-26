@@ -124,9 +124,9 @@ function ReporteProductividad() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="productividad" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="Productividad.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -174,9 +174,9 @@ function ReporteHoras() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => setIdEquipo(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesEquipo} />
+        <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => setIdEquipo(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesEquipo} />
         <BotonExportar ruta="horas-registradas" filtro={{ desde, hasta, idEquipo: idEquipo || null }} nombreArchivo="HorasRegistradas.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -216,9 +216,9 @@ function ReporteRetrabajo() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="retrabajo" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="Retrabajo.xlsx" />
         {consulta.data?.reaperturasSinDatos && <Chip size="small" label="Reaperturas: sin dato" />}
       </Stack>
@@ -263,9 +263,9 @@ function ReporteBugs() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="bugs-defectos" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="BugsDefectos.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -303,9 +303,9 @@ function ReporteReleases() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="releases" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="Releases.xlsx" />
         {consulta.data && <Chip size="small" label={`${consulta.data.totalReleases} releases - ${consulta.data.frecuenciaPorSemana}/semana`} />}
       </Stack>
@@ -352,9 +352,9 @@ function ReporteCostoReleases() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="costo-releases" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="CostoReleases.xlsx" />
         {consulta.data && (
           <Chip size="small" label={`${consulta.data.totalReleases} releases - total ${formatoMoneda(consulta.data.costoTotal)} - promedio ${formatoMoneda(consulta.data.costoPromedioPorRelease)}`} />
@@ -419,8 +419,8 @@ function ReporteRiesgos() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="riesgos" filtro={{ idProyecto: idProyecto || null }} nombreArchivo="Riesgos.xlsx" />
         {consulta.data && (
           <Stack direction="row" spacing={1}>
@@ -463,7 +463,7 @@ function ReporteSolicitantes() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
         <BotonExportar ruta="solicitantes" filtro={{ desde, hasta }} nombreArchivo="Solicitantes.xlsx" />
         {consulta.data?.satisfaccionSinDatos && <Chip size="small" label="Satisfaccion: sin dato" />}
@@ -501,9 +501,9 @@ function ReporteCostos() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <TextField size="small" type="number" label="Anio" value={anio} onChange={(e) => setAnio(Number(e.target.value))} sx={{ width: 100 }} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="costos" filtro={{ anio, idProyecto: idProyecto || null }} nombreArchivo="Costos.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -550,7 +550,7 @@ function ReporteRentabilidad() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <TextField size="small" type="number" label="Anio" value={anio} onChange={(e) => setAnio(Number(e.target.value))} sx={{ width: 100 }} />
         <BotonExportar ruta="rentabilidad" filtro={{ anio }} nombreArchivo="Rentabilidad.xlsx" />
       </Stack>
@@ -586,7 +586,7 @@ function ReporteSla() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
         <BotonExportar ruta="sla" filtro={{ desde, hasta }} nombreArchivo="SLA.xlsx" />
         {consulta.data && <Chip size="small" label={`CSAT: ${consulta.data.csat ?? "s/d"}`} />}
@@ -640,7 +640,7 @@ function ReporteKpis() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <TextField size="small" type="number" label="Anio" value={anio} onChange={(e) => setAnio(Number(e.target.value))} sx={{ width: 100 }} />
         <TextField size="small" type="number" label="Comparar contra" value={anioComparativo} onChange={(e) => setAnioComparativo(e.target.value === "" ? "" : Number(e.target.value))} sx={{ width: 130 }} />
       </Stack>
@@ -685,8 +685,8 @@ function ReporteCarga() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
-        <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => setIdEquipo(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesEquipo} />
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+        <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => setIdEquipo(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesEquipo} />
         <BotonExportar ruta="carga-trabajo" filtro={{ idEquipo: idEquipo || null }} nombreArchivo="CargaTrabajo.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -733,9 +733,9 @@ function ReporteFlujo() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto (obligatorio)" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 260 }}
+        <ComboBuscable label="Proyecto (obligatorio)" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 260 }, width: { xs: "100%", sm: "auto" } }}
           opciones={opcionesProyecto.filter((o) => o.valor !== "")} />
       </Stack>
       {idProyecto === "" && <Typography color="text.secondary">Selecciona un proyecto para ver su diagrama de flujo acumulado.</Typography>}
@@ -782,7 +782,7 @@ function ReporteAuditoria() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
         <TextField size="small" label="Usuario" value={usuario} onChange={(e) => { setUsuario(e.target.value); setPage(1); }} sx={{ width: 160 }} />
         <TextField size="small" label="Entidad" value={entidad} onChange={(e) => { setEntidad(e.target.value); setPage(1); }} sx={{ width: 160 }} />
@@ -877,7 +877,7 @@ function ReporteActividadesTerminadas() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
         <BarraFechas desde={desde} hasta={hasta}
           onDesde={(v) => { setDesde(v); setPagina(0); }} onHasta={(v) => { setHasta(v); setPagina(0); }} />
         <Stack direction="row" spacing={0.5}>
@@ -887,7 +887,7 @@ function ReporteActividadesTerminadas() {
           <Button size="small" variant="outlined" onClick={() => aplicarAtajo("anio")}>Año</Button>
         </Stack>
         <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => { setIdEquipo(v as number | ""); setPagina(0); }}
-          sx={{ minWidth: 180 }} opciones={opcionesEquipo} />
+          sx={{ minWidth: { xs: 0, sm: 180 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesEquipo} />
         <ComboBuscable label="Asignado" value={idAsignado} onChange={(v) => { setIdAsignado(v as number | ""); setPagina(0); }}
           sx={{ minWidth: 200 }} opciones={opcionesUsuario} />
         <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => { setIdProyecto(v as number | ""); setPagina(0); }}
@@ -918,7 +918,7 @@ function ReporteActividadesTerminadas() {
       )}
 
       {pestana === 0 && totales && (
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", gap: 1 }}>
           <Chip size="small" label={`Actividades: ${totales.items}`} />
           <Chip size="small" label={`En proceso: ${formatearMinutos(totales.minutosInvertidos)}`} />
           <Chip size="small" label={`Registrado: ${formatearMinutos(totales.minutosRegistrados)}`} />
@@ -1053,7 +1053,7 @@ function TituloSeccion({ texto, chips, avisos }: {
       <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{texto}</Typography>
       {avisos.map((aviso) => <Alert key={aviso} severity="info">{aviso}</Alert>)}
       {avisos.length === 0 && (
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", gap: 1 }}>
           {chips.map((chip) => <Chip key={chip} size="small" label={chip} />)}
         </Stack>
       )}
@@ -1227,9 +1227,9 @@ function ReporteTrabajoPendiente() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
         <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => { setIdEquipo(v as number | ""); setPagina(0); }}
-          sx={{ minWidth: 180 }} opciones={opcionesEquipo} />
+          sx={{ minWidth: { xs: 0, sm: 180 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesEquipo} />
         <ComboBuscable label="Asignado" value={idAsignado} onChange={(v) => { setIdAsignado(v as number | ""); setPagina(0); }}
           sx={{ minWidth: 200 }} opciones={opcionesUsuario} />
         <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => { setIdProyecto(v as number | ""); setPagina(0); }}
@@ -1263,7 +1263,7 @@ function ReporteTrabajoPendiente() {
       )}
 
       {pestana === 0 && totales && consulta.data && (
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", gap: 1 }}>
           <Chip size="small" label={`Corte: ${new Date(consulta.data.fechaCorte).toLocaleString()}`} />
           <Chip size="small" label={`Actividades: ${totales.items}`} />
           <Chip size="small" color={totales.vencidos > 0 ? "error" : "default"} label={`Vencidas: ${totales.vencidos}`} />
@@ -1602,7 +1602,7 @@ function ReporteGantt() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
         <BarraFechas desde={desde} hasta={hasta}
           onDesde={alFiltrar(setDesde)} onHasta={alFiltrar(setHasta)} />
         <Stack direction="row" spacing={0.5}>
@@ -1637,7 +1637,7 @@ function ReporteGantt() {
 
       {consulta.data && (
         <>
-          <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
             <Chip size="small" label={`Actividades: ${totalItems}`} />
             <Chip size="small" color={consulta.data.totalEnProgreso > 0 ? "success" : "default"}
               label={`Sin cerrar: ${consulta.data.totalEnProgreso}`} />
@@ -1685,8 +1685,14 @@ export function CatalogoReportesPage() {
   }
 
   return (
-    <Box sx={{ display: "flex", p: 2, gap: 2 }}>
-      <Paper variant="outlined" sx={{ width: 240, flexShrink: 0 }}>
+    <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, p: 2, gap: 2 }}>
+      {/* Movil: el menu lateral de 240 px aplastaba el contenido; se cambia por un selector. */}
+      <TextField select size="small" label="Reporte" value={reporteActivo ?? ""}
+        onChange={(e) => setReporteElegido(e.target.value as ClaveReporte)}
+        slotProps={{ select: { native: true } }} sx={{ display: { xs: "flex", sm: "none" } }}>
+        {disponibles.map((r) => <option key={r.clave} value={r.clave}>{r.titulo}</option>)}
+      </TextField>
+      <Paper variant="outlined" sx={{ width: 240, flexShrink: 0, display: { xs: "none", sm: "block" } }}>
         <List dense>
           {disponibles.map((r) => (
             <ListItemButton key={r.clave} selected={reporteActivo === r.clave} onClick={() => setReporteElegido(r.clave)}>

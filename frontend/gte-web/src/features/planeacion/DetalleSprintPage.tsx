@@ -195,7 +195,7 @@ export function DetalleSprintPage() {
         <Stack direction={{ xs: "column", md: "row" }} spacing={2}
           sx={{ justifyContent: "space-between" }}>
           <Box>
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+            <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>{s.nombre}</Typography>
               <Chip size="small" label={s.estatus}
                 color={s.idEstatus === ACTIVO ? "success" : "default"} />
@@ -207,7 +207,7 @@ export function DetalleSprintPage() {
               {s.fechaCierre && ` - terminado ${formatearFecha(s.fechaCierre)}`}
             </Typography>
           </Box>
-          <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", alignItems: "flex-start" }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "flex-start" }}>
             {s.idEstatus === PLANEADO && puede("PLA.CambiarEstatusSprint") && (
               <Button size="small" variant="contained"
                 onClick={() => void manejar(
@@ -294,7 +294,7 @@ export function DetalleSprintPage() {
               opciones={(catalogos.data?.proyectos ?? []).map((p) => ({
                 valor: p.id, etiqueta: `${p.clave} - ${p.nombre}`,
               }))}
-              sx={{ minWidth: 320 }}
+              sx={{ minWidth: { xs: 0, sm: 320 }, width: { xs: "100%", sm: "auto" } }}
             />
           </Stack>
           {backlog.isLoading && <LinearProgress />}
@@ -449,7 +449,7 @@ export function DetalleSprintPage() {
                   {it.folio} - {it.titulo}
                 </Typography>
               ))}
-              <Stack direction="row" spacing={1} sx={{ mt: 1.5, alignItems: "center", flexWrap: "wrap" }}>
+              <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1.5, alignItems: "center", flexWrap: "wrap" }}>
                 {p.idReleaseEnPreparacion ? (
                   <Button size="small" variant="contained"
                     onClick={() => void enviarARelease(p.idProyecto, p.idReleaseEnPreparacion)}>

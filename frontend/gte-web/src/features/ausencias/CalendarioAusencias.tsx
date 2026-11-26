@@ -253,7 +253,7 @@ export function CalendarioAusencias({ puedeVerTodos, estatusCatalogo }: Props) {
         </Box>
       </Paper>
 
-      <Stack direction="row" spacing={2} sx={{ mt: 1.5, flexWrap: "wrap", gap: 1, alignItems: "center" }}>
+      <Stack direction="row" spacing={2} useFlexGap sx={{ mt: 1.5, flexWrap: "wrap", gap: 1, alignItems: "center" }}>
         {[
           { id: ESTATUS_AUSENCIA.solicitada, nombre: "Solicitada" },
           { id: ESTATUS_AUSENCIA.aprobada, nombre: "Aprobada" },

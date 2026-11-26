@@ -27,7 +27,7 @@ function Nota({ nota, esActual }: { nota: NotaVersion; esActual: boolean }) {
 
   return (
     <Box>
-      <Stack direction="row" spacing={1} sx={{ alignItems: "baseline", flexWrap: "wrap" }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "baseline", flexWrap: "wrap" }}>
         <Typography variant="h6" sx={{ fontWeight: 700 }}>{nota.version}</Typography>
         {esActual && <Chip size="small" color="info" label="Tu version" />}
         <Typography variant="caption" color="text.secondary">

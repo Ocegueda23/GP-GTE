@@ -298,7 +298,7 @@ export function DetalleReleasePage() {
         <Stack direction={{ xs: "column", md: "row" }} spacing={2}
           sx={{ justifyContent: "space-between" }}>
           <Box>
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+            <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 {r.claveProyecto} {r.version}
               </Typography>
@@ -311,7 +311,7 @@ export function DetalleReleasePage() {
               {r.fechaLiberacion && ` - liberado ${formatearFecha(r.fechaLiberacion)}`}
             </Typography>
           </Box>
-          <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", alignItems: "flex-start" }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "flex-start" }}>
             {editable && (
               <>
                 <Button size="small" variant="outlined" onClick={() => {
@@ -496,7 +496,7 @@ export function DetalleReleasePage() {
                           </Tooltip>}
                     </TableCell>
                     <TableCell>
-                      <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+                      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
                         <Typography variant="body2">{a.nombre}</Typography>
                         {a.versionArtefacto && (
                           <Chip size="small" variant="outlined" label={`v${a.versionArtefacto}`}

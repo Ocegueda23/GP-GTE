@@ -67,7 +67,7 @@ export function CosteoTab() {
       <ConsultaCostoSeccion />
 
       <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 4, mb: 1 }}>Presupuesto y costo real</Typography>
-      <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+      <Stack direction="row" spacing={2} useFlexGap sx={{ mb: 2, flexWrap: "wrap", rowGap: 1.5 }}>
         <ComboBuscable
           label="Proyecto"
           value={idProyecto}

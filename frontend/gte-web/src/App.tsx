@@ -118,6 +118,45 @@ function construirTema(modo: PaletteMode) {
     },
     components: {
       MuiPaper: { defaultProps: { elevation: 0 } },
+      // Movil (< sm): todo dialogo ocupa la pantalla completa, para que ningun formulario
+      // quede cortado o con margenes que roban ancho. Los que ya usan fullScreen no cambian.
+      MuiDialog: {
+        styleOverrides: {
+          paper: ({ theme }) => ({
+            [theme.breakpoints.down("sm")]: {
+              margin: 0,
+              width: "100%",
+              maxWidth: "100%",
+              height: "100%",
+              maxHeight: "100%",
+              borderRadius: 0,
+            },
+          }),
+        },
+      },
+      // Movil: una tabla suelta (sin TableContainer) hace scroll horizontal propio en vez de
+      // estirar la pagina. Dentro de un TableContainer se restaura el comportamiento normal
+      // (ese ya hace el scroll y puede tener encabezado fijo).
+      MuiTable: {
+        styleOverrides: {
+          root: ({ theme }) => ({
+            [theme.breakpoints.down("sm")]: {
+              display: "block",
+              overflowX: "auto",
+              maxWidth: "100%",
+            },
+          }),
+        },
+      },
+      MuiTableContainer: {
+        styleOverrides: {
+          root: ({ theme }) => ({
+            [theme.breakpoints.down("sm")]: {
+              "& > .MuiTable-root": { display: "table", overflowX: "visible" },
+            },
+          }),
+        },
+      },
       // Los titulos en oscuro van con el azul claro de identificadores del Dark+ para
       // separarlos del cuerpo de texto sin bajar el contraste. h6 queda fuera: lo usan
       // el titulo del AppBar y los encabezados de dialogo, que van sobre primary.

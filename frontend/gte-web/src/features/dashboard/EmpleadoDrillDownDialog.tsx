@@ -142,7 +142,7 @@ export function EmpleadoDrillDownDialog({ idUsuario, anio, mes, onClose }: {
                   <Bar dataKey="valor" name="Puntaje" fill={colorSerie("#0f766e")} radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
-              <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1, mt: 1 }}>
+              <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", rowGap: 1, mt: 1 }}>
                 {datos.evaluacion.map((d) => (
                   <MuiTooltip key={d.dimension} title={EXPLICACION_DIMENSION[d.dimension] ?? ""} arrow>
                     <Chip

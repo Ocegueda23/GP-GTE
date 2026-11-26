@@ -45,7 +45,7 @@ function BotonesAccionProyecto({
   if (!acciones.data || acciones.data.length === 0) return null;
 
   return (
-    <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap" }}>
+    <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
       {acciones.data.map((a) => (
         <Button key={a.accion} size="small" variant={a.esAccionPrincipal ? "contained" : "outlined"}
           onClick={() => void ejecutar(a.accion)}>
@@ -217,7 +217,7 @@ export function ProyectosTab() {
                 <TableCell>{p.equipo ?? "-"}</TableCell>
                 <TableCell>{p.responsable ?? "-"}</TableCell>
                 <TableCell>
-                  <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap" }}>
+                  <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
                     <Tooltip title="Editar proyecto">
                       <IconButton size="small" onClick={() => abrirEditar(p)}>
                         <EditOutlinedIcon fontSize="small" />

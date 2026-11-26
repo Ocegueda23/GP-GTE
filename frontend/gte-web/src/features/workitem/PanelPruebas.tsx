@@ -334,7 +334,7 @@ export function PanelPruebas({ idWorkItem, idProyecto, soloLectura = false, alEx
                 Los adjuntos solo se guardan si el resultado es Falla (quedan en el hallazgo).
               </Typography>
             )}
-            <Stack direction="row" spacing={0.5} sx={{ mt: 1, flexWrap: "wrap", gap: 0.5 }}>
+            <Stack direction="row" spacing={0.5} useFlexGap sx={{ mt: 1, flexWrap: "wrap", gap: 0.5 }}>
               {archivosPendientes.map((archivo, indice) => (
                 <Chip key={indice} size="small" label={archivo.name}
                   onDelete={() => setArchivosPendientes((prev) => prev.filter((_, i) => i !== indice))} />

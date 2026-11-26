@@ -76,7 +76,7 @@ function DialogoEditarIndicador({ indicador, alCerrar }: {
             <Typography variant="body2" color="text.secondary">
               {indicador.descripcion ?? "Sin descripcion capturada."}
             </Typography>
-            <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", rowGap: 1 }}>
               <Chip size="small" variant="outlined" label={`Ambito: ${indicador.ambito}`} />
               <Chip size="small" variant="outlined" label={`Categoria: ${indicador.categoria}`} />
               <Chip size="small" variant="outlined" label={`Origen: ${indicador.origen}`} />

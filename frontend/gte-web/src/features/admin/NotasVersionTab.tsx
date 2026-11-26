@@ -226,7 +226,7 @@ export function NotasVersionTab() {
         <DialogTitle>{idEditando === null ? "Nueva nota de version" : `Nota de la version ${version}`}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
-            <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", gap: 1 }}>
+            <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", gap: 1 }}>
               <TextField size="small" label="Version" value={version} sx={{ width: 160 }}
                 onChange={(e) => setVersion(e.target.value)} placeholder="1.21.0.0" />
               <TextField size="small" type="date" label="Fecha de liberacion" value={fechaLiberacion}

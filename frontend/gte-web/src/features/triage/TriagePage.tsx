@@ -374,7 +374,7 @@ function MenuAccionesSolicitud({ solicitud, catalogos, alExito, alError }: Props
                       Incluye la descripcion original de la solicitud (con sus imagenes, si tiene).
                     </Typography>
                   )}
-                  <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", "& > *": { flex: "1 1 200px" } }}>
+                  <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", "& > *": { flex: "1 1 200px" } }}>
                     <ComboBuscable
                       label="Tipo"
                       value={fila.idTipoWorkItem}

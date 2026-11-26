@@ -98,7 +98,7 @@ export function DetalleArticuloPage() {
       </Button>
 
       <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 2 }}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
           <Typography variant="h5" sx={{ fontWeight: 700 }}>{dato.titulo}</Typography>
           {dato.esGlosario && <Chip size="small" label="Glosario" color="secondary" variant="outlined" />}
           {dato.esPublico && <Chip size="small" label="Publico" color="success" variant="outlined" />}

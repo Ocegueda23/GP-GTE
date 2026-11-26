@@ -68,7 +68,7 @@ function AdjuntosRevision({ idRevision, soloLectura, alError }: {
   };
 
   return (
-    <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.5 }}>
+    <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.5 }}>
       {archivos.data?.map((archivo) => (
         <Chip key={archivo.idArchivoVinculo} size="small" variant="outlined"
           icon={<AttachFileIcon fontSize="small" />}
@@ -235,7 +235,7 @@ export function PanelRevisiones({ idWorkItem, folio, soloLectura = false, alExit
               sx={{ flex: 1, minWidth: 0 }}
               primary={
                 <Stack spacing={0.5} sx={{ alignItems: "flex-start" }}>
-                  <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap" }}>
+                  <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
                     {/* Un hallazgo descartado tambien esta cerrado, pero no se arreglo
                         nada: el chip lo distingue para no inflar los defectos corregidos. */}
                     <Chip size="small"
@@ -317,7 +317,7 @@ export function PanelRevisiones({ idWorkItem, folio, soloLectura = false, alExit
               onClick={() => inputArchivoRef.current?.click()}>
               Adjuntar archivo
             </Button>
-            <Stack direction="row" spacing={0.5} sx={{ mt: 1, flexWrap: "wrap", gap: 0.5 }}>
+            <Stack direction="row" spacing={0.5} useFlexGap sx={{ mt: 1, flexWrap: "wrap", gap: 0.5 }}>
               {archivosPendientes.map((archivo, indice) => (
                 <Chip key={indice} size="small" label={archivo.name}
                   onDelete={() => setArchivosPendientes((prev) => prev.filter((_, i) => i !== indice))} />

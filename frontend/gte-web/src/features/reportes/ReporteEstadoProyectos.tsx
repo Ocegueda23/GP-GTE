@@ -146,7 +146,7 @@ export function ReporteEstadoProyectos() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
         <TextField select size="small" label="Programa" value={programa} sx={{ minWidth: 200 }}
           onChange={(e) => setPrograma(e.target.value)}>
           <MenuItem value="">Todos</MenuItem>
@@ -175,7 +175,7 @@ export function ReporteEstadoProyectos() {
       {consulta.isError && <Alert severity="error">No se pudo cargar el reporte.</Alert>}
 
       {resumen && consulta.data && (
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
           <Chip size="small" label={`Corte: ${new Date(consulta.data.fechaCorte).toLocaleString()}`} />
           <Chip size="small" variant={semaforo === null ? "filled" : "outlined"} label={`Proyectos: ${resumen.total}`}
             onClick={() => setSemaforo(null)} />

@@ -134,7 +134,7 @@ export function WorkflowsPage() {
     <Box sx={{ p: 2 }}>
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>Workflows</Typography>
 
-      <Stack direction="row" spacing={2} sx={{ mb: 2, alignItems: "center" }}>
+      <Stack direction="row" spacing={2} useFlexGap sx={{ mb: 2, alignItems: "center", flexWrap: "wrap", rowGap: 1.5 }}>
         <ComboBuscable
           label="Proceso"
           value={proceso}

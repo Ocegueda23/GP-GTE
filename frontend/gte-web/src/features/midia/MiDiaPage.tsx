@@ -214,7 +214,7 @@ export function MiDiaPage() {
 
   return (
     <Box sx={{ p: 2 }}>
-      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "baseline", mb: 2 }}>
+      <Stack direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { sm: "baseline" }, gap: { xs: 0.5, sm: 2 }, mb: 2 }}>
         <Typography variant="h5" sx={{ fontWeight: 700 }}>
           Hola {datos.usuario.split(" ")[0]}
         </Typography>
@@ -245,7 +245,7 @@ export function MiDiaPage() {
                 {" - invertido "}{formatearMinutos(datos.enProceso.minutosInvertidos)}
               </Typography>
             </Box>
-            <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
               <Button size="small" variant="outlined" onClick={() => setModalTiempo(datos.enProceso)}>
                 Registrar tiempo
               </Button>

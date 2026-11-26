@@ -122,10 +122,10 @@ export function DetalleReglaPage() {
         Volver al catalogo
       </Button>
 
-      <Stack direction="row" sx={{ alignItems: "flex-start", justifyContent: "space-between", mb: 1 }}>
+      <Stack direction={{ xs: "column", sm: "row" }} sx={{ alignItems: "flex-start", justifyContent: "space-between", gap: 1, mb: 1 }}>
         <Box>
           <Typography variant="h5">{r.clave} - {r.nombre}</Typography>
-          <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}>
             <Chip
               size="small"
               color={r.idEstadoReglaNegocio === ESTADO_REGLA.vigente ? "success" : "default"}
@@ -170,14 +170,14 @@ export function DetalleReglaPage() {
 
         <Divider sx={{ my: 2 }} />
 
-        <Stack direction="row" spacing={4} sx={{ flexWrap: "wrap", gap: 2 }}>
+        <Stack direction="row" spacing={4} useFlexGap sx={{ flexWrap: "wrap", gap: 2 }}>
           <Box>
             <Typography variant="caption" color="text.secondary">Permiso que la omite</Typography>
             <Typography variant="body2">{r.permisoBypass ?? "Ninguno"}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="text.secondary">Donde se aplica</Typography>
-            <Typography variant="body2">{r.ubicacionCodigo ?? "Sin ubicar"}</Typography>
+            <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>{r.ubicacionCodigo ?? "Sin ubicar"}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="text.secondary">Mensaje al bloquear</Typography>
@@ -234,14 +234,14 @@ export function DetalleReglaPage() {
         )}
 
         {puedeAdministrar && (
-          <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap", gap: 1 }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: "wrap", gap: 1 }}>
             <TextField
               select
               label="Agregar proyecto afectado"
               value={idProyectoAfectado}
               onChange={(e) => setIdProyectoAfectado(Number(e.target.value))}
               size="small"
-              sx={{ minWidth: 300 }}
+              sx={{ minWidth: { xs: 0, sm: 300 }, width: { xs: "100%", sm: "auto" } }}
             >
               {candidatos.map((p) => (
                 <MenuItem key={p.idProyecto} value={p.idProyecto}>
@@ -254,7 +254,7 @@ export function DetalleReglaPage() {
               value={descripcionImpacto}
               onChange={(e) => setDescripcionImpacto(e.target.value)}
               size="small"
-              sx={{ minWidth: 320, flexGrow: 1 }}
+              sx={{ minWidth: { xs: 0, sm: 320 }, flexGrow: 1 }}
             />
             <Button
               variant="contained"
