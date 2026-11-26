@@ -1,0 +1,11 @@
+Cómo correrlo:
+
+Si bdsGTE todavía no existe en el servidor:
+
+powershell -ExecutionPolicy Bypass -File "C:\CODE\Querys\sql.Claude\CrearBdsGTELimpia.ps1" -Servidor "(localdb)\MSSQLLocalDB"
+
+Si ya existe y quieres borrarla para empezar de cero (te pide escribir el nombre del servidor para confirmar):
+
+powershell -ExecutionPolicy Bypass -File "C:\CODE\Querys\sql.Claude\CrearBdsGTELimpia.ps1" -Servidor "(localdb)\MSSQLLocalDB" -Recrear
+Sin -Recrear: si la base ya existe, el script no la toca y se sale con un aviso.
+Autenticación: por default usa la de Windows. Con -Usuario sa usa autenticación de SQL y te pide la contraseña.

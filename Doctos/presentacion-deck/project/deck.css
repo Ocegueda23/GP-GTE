@@ -1,0 +1,29 @@
+body { font-family: 'Inter', Arial, sans-serif; }
+section { background: #F5F4EF; color: #0F1B2D; padding: 128px 128px 160px; display: flex; flex-direction: column; counter-increment: page; font-family: 'Inter', Arial, sans-serif; }
+section::after { content: "GTE  ·  " counter(page); position: absolute; left: 128px; bottom: 64px; font-size: 24px; color: #6B7686; }
+section.dark { background: #0F1B2D; color: #F5F4EF; }
+section.dark::after { color: #8FA0B8; }
+section.accent { background: #12B5A0; color: #0F1B2D; }
+section.accent::after { color: #0F1B2D; }
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; }
+h1 { font-size: 144px; font-weight: 700; line-height: 1; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.1; }
+h3 { font-size: 38px; font-weight: 600; line-height: 1.15; }
+.eyebrow { font-size: 26px; font-weight: 600; color: #0B7A6B; letter-spacing: 3px; margin-bottom: 20px; }
+.dark .eyebrow { color: #3DD6C0; }
+.lede { font-size: 34px; line-height: 1.4; color: #4A5568; margin-top: 24px; }
+.dark .lede { color: #BFCBDD; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-top: 56px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; margin-top: 56px; }
+.card { background: #FBFAF6; border: 2px solid #DAD7CC; border-radius: 20px; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
+.dark .card { background: #17283F; border: 2px solid #25395A; }
+.card p { font-size: 28px; line-height: 1.4; color: #4A5568; }
+.dark .card p { color: #BFCBDD; }
+.num { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 72px; font-weight: 700; color: #0B7A6B; line-height: 1; }
+.dark .num { color: #F2A93B; }
+.step { font-size: 26px; font-weight: 600; color: #0B7A6B; }
+.dark .step { color: #3DD6C0; }
+.tag { font-size: 24px; font-weight: 600; background: #12B5A0; color: #0F1B2D; padding: 6px 18px; border-radius: 30px; align-self: flex-start; }
+.table-wrap { margin-top: 48px; }
+table { font-size: 28px; }

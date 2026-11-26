@@ -3,6 +3,32 @@
 > Documento de continuidad. Sirve para retomar el proyecto en otra sesión sin
 > contexto previo. Actualizar al cerrar cada bloque de trabajo.
 >
+> **Version 1.30.0.0 (2026-11-25).** Folios sin anio, pestanas en R15/R17/R19, R14 con folio y
+> buscador, y GTE como PWA. Compila (API y frontend); NO se probo en navegador ni se corrieron
+> las pruebas, y los scripts SQL no se ejecutaron. Falta desplegar y verificar en el servidor.
+> Orden al desplegar: `18_Scripts/01` (series de folio) y `18_Scripts/02` (nota 1.30.0.0, queda
+> BORRADOR: publicarla desde Administracion / Notas de version). La nota 1.29.0.0
+> (`17_Scripts/01`) tambien sigue sin publicar.
+>
+> - **Folios sin anio.** `SOL`, `TKT`, `INC`, `PRY` y `REL-<clave>` ya no llevan el anio en la
+>   serie. El script 18/01 siembra la serie nueva con el mayor consecutivo de las series con
+>   anio (solo sube, idempotente): volver a correrlo justo antes de desplegar el codigo nuevo,
+>   porque con el codigo viejo en produccion las series viejas siguen avanzando. Los folios ya
+>   emitidos no se tocan. `REL-SALAS` quedo 1 abajo en produccion por ese desfase.
+> - **Pestanas.** R15 y R17: Actividades / Tickets / Incidentes con su conteo; R19: Proyectos /
+>   Mantenimiento. Los chips de totales y la paginacion viven en la pestana de Actividades.
+> - **R14 Auditoria.** Columna Folio (se resuelve en el backend por entidad: WorkItem, Release,
+>   Sprint, Proyecto, Incidente, Ticket, Solicitud; el resto muestra "-") y buscador `busqueda`
+>   por folio, accion, detalle, usuario o entidad. Sin probar con datos reales.
+> - **PWA.** `public/manifest.webmanifest`, `public/sw.js` e iconos en `public/pwa/` (dibujados
+>   con `scratchpad`, no son logo oficial: cambiar los 4 PNG si hay uno). El service worker solo
+>   guarda `/assets/*` y el shell; no toca `/api`, `/hubs` ni `/health`. `Program.cs` sirve
+>   `sw.js` y el manifest con no-cache (si no, un SW nuevo nunca llega).
+> - **IIS (sindet.mx).** El sitio `Sitios` apunta a `C:\inetpub\wwwroot\GTE`, que solo tiene un
+>   `web.config` de proxy (URL Rewrite + ARR, `inheritInChildApplications="false"`) hacia el
+>   servicio en `http://localhost:5090`. La API/SPA se despliega con `publicar.bat` a la carpeta
+>   del servicio, no a la de IIS. Publicar solo `wwwroot` en IIS no funciona: la SPA la sirve la API.
+>
 > **Correcciones al R16 (2026-09-28) — version 1.26.1.0.** Tres defectos reportados sobre el
 > Gantt ya liberado. Sin cambios de esquema; falta desplegar y verificar en el servidor real.
 > La nota de version se siembra con `DataBase/Scripts/14_Scripts/01_..._NotaVersion1_26_1.sql`
