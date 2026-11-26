@@ -34,6 +34,14 @@ public interface IWorkItemRepository
     /// <summary>Efectos posteriores a una transicion exitosa (fechas, auditoria de movimiento, bitacora).</summary>
     Task AplicarEfectosTransicionAsync(int idWorkItem, string accion, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Carga masiva: crea todos los work items del lote (con su historial de estatus y su
+    /// tiempo registrado) en UNA transaccion; si algo falla no queda ninguno. Devuelve los
+    /// IdWorkItem en el mismo orden del lote.
+    /// </summary>
+    Task<IReadOnlyList<int>> ImportarCargaMasivaAsync(
+        IReadOnlyList<WorkItemCargaPlan> lote, CancellationToken cancellationToken = default);
+
     Task<int> RegistrarTiempoAsync(
         int idWorkItem,
         int idUsuario,

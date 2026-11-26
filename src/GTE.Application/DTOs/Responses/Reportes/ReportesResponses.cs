@@ -152,3 +152,61 @@ public class TrabajoPendienteReporteResponse
     public IReadOnlyList<string> AvisosTickets { get; set; } = [];
     public IReadOnlyList<string> AvisosIncidentes { get; set; } = [];
 }
+
+// ---------- R19 Estado de proyectos ----------
+
+/// <summary>Un proyecto con sus indicadores y el semaforo calificado por <c>SemaforoProyecto</c>.</summary>
+public class EstadoProyectoResponse
+{
+    public int IdProyecto { get; set; }
+    public string Clave { get; set; } = string.Empty;
+    public string Nombre { get; set; } = string.Empty;
+    public string? Programa { get; set; }
+    public string? Responsable { get; set; }
+    public string Estatus { get; set; } = string.Empty;
+    public bool EsMantenimiento { get; set; }
+    public DateTime? FechaInicioPlan { get; set; }
+    public DateTime? FechaFinPlan { get; set; }
+    public int? DiasAtraso { get; set; }
+    public int WorkItemsTotales { get; set; }
+    public int WorkItemsTerminados { get; set; }
+    public int WorkItemsAbiertos { get; set; }
+    public int AbiertosSinAsignar { get; set; }
+    public int AbiertosSinCompromiso { get; set; }
+    public int AbiertosVencidos { get; set; }
+    public decimal PorcentajeAvance { get; set; }
+    public decimal? PorcentajeCalendario { get; set; }
+    public int MinutosPresupuesto { get; set; }
+    public int MinutosRegistrados { get; set; }
+    public int BugsAbiertos { get; set; }
+    public int RiesgosAbiertos { get; set; }
+    public int RiesgosMaterializados { get; set; }
+    public string? UltimoRelease { get; set; }
+    public DateTime? FechaUltimoRelease { get; set; }
+    public int ReleasesEnPreparacion { get; set; }
+    public int TerminadosSinRelease { get; set; }
+    public DateTime? UltimaActividad { get; set; }
+    /// <summary>1 Verde, 2 Ambar, 3 Rojo, 4 Gris (<c>ColorSemaforo</c>).</summary>
+    public int Semaforo { get; set; }
+    public IReadOnlyList<string> Motivos { get; set; } = [];
+}
+
+public class EstadoProyectosResumenResponse
+{
+    public int Total { get; set; }
+    public int Verdes { get; set; }
+    public int Ambares { get; set; }
+    public int Rojos { get; set; }
+    public int Grises { get; set; }
+    public int SinActividad30Dias { get; set; }
+}
+
+public class EstadoProyectosReporteResponse
+{
+    public DateTime FechaCorte { get; set; }
+    /// <summary>Resumen de los proyectos que NO son de mantenimiento.</summary>
+    public EstadoProyectosResumenResponse Resumen { get; set; } = new();
+    public IReadOnlyList<EstadoProyectoResponse> Proyectos { get; set; } = [];
+    /// <summary>Seccion aparte: no tienen fecha fin y distorsionarian el semaforo general.</summary>
+    public IReadOnlyList<EstadoProyectoResponse> Mantenimiento { get; set; } = [];
+}

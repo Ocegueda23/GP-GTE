@@ -31,6 +31,10 @@ public interface IReportesQueryService
     Task<ReleasesReporteResponse> ObtenerReleasesAsync(
         DateOnly desde, DateOnly hasta, int? idProyecto, CancellationToken cancellationToken = default);
 
+    /// <summary>R18: costo por release (horas registradas y En Proceso de sus items x tarifa por nivel).</summary>
+    Task<CostoReleasesReporteResponse> ObtenerCostoReleasesAsync(
+        DateOnly desde, DateOnly hasta, int? idProyecto, CancellationToken cancellationToken = default);
+
     /// <summary>R06: matriz completa de riesgos (tblRiesgo) por estatus.</summary>
     Task<RiesgosReporteResponse> ObtenerRiesgosAsync(int? idProyecto, CancellationToken cancellationToken = default);
 
@@ -61,7 +65,7 @@ public interface IReportesQueryService
     /// <summary>R14: movimientos de bitacora (tblBitacora) por usuario/entidad/rango, paginado.</summary>
     Task<PagedResult<AuditoriaItemResponse>> ObtenerAuditoriaAsync(
         DateOnly? desde, DateOnly? hasta, string? usuario, string? entidad,
-        int page, int pageSize, CancellationToken cancellationToken = default);
+        int page, int pageSize, string? busqueda = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// R15: detalle renglon por renglon de los work items Terminados en el rango (por FechaFin),
@@ -91,4 +95,13 @@ public interface IReportesQueryService
     Task<TrabajoPendienteReporteResponse> ObtenerTrabajoPendienteAsync(
         int? idEquipo, int? idAsignado, int? idProyecto, int? idTipoWorkItem, string? folio,
         bool incluirSuspendidos, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// R19: estado de los proyectos al momento de correrlo, un renglon por proyecto con avance,
+    /// plazo, horas contra presupuesto, bugs, riesgos, entregas y semaforo. Los proyectos de
+    /// mantenimiento van en una seccion aparte.
+    /// </summary>
+    Task<EstadoProyectosReporteResponse> ObtenerEstadoProyectosAsync(
+        int? idPrograma, int? idResponsable, int? idEstatusProyecto, bool incluirCerrados,
+        CancellationToken cancellationToken = default);
 }

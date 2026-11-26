@@ -1,7 +1,7 @@
 import { Fragment, useMemo, useState } from "react";
 import {
   Alert, Box, Button, Chip, FormControlLabel, LinearProgress, List, ListItemButton, ListItemText,
-  Paper, Stack, Switch, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+  Paper, Stack, Switch, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs,
   TextField, Tooltip, Typography,
 } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/Download";
@@ -26,17 +26,18 @@ import {
   obtenerReporteAuditoria, obtenerReporteActividadesTerminadas,
   type TicketTerminado, type TicketsTerminadosTotales,
   type IncidenteTerminado, type IncidentesTerminadosTotales,
-  obtenerReporteGanttActividades, obtenerReporteTrabajoPendiente,
+  obtenerReporteGanttActividades, obtenerReporteTrabajoPendiente, obtenerReporteCostoReleases,
   type TicketPendiente, type TicketsPendientesTotales,
   type IncidentePendiente, type IncidentesPendientesTotales,
   type AgrupacionGantt, type FiltroGanttActividades,
 } from "../../shared/api/reportes";
 import { DiagramaGantt, LeyendaGantt } from "./DiagramaGantt";
+import { ReporteEstadoProyectos } from "./ReporteEstadoProyectos";
 
 type ClaveReporte =
   | "productividad" | "horas" | "retrabajo" | "bugs" | "releases" | "riesgos"
   | "solicitantes" | "costos" | "rentabilidad" | "sla" | "kpis" | "carga" | "flujo" | "auditoria"
-  | "actividadesTerminadas" | "gantt" | "trabajoPendiente";
+  | "actividadesTerminadas" | "gantt" | "trabajoPendiente" | "costoReleases" | "estadoProyectos";
 
 /** Permiso 1:1 con el ExigirPermisoAsync de cada handler en GTE.Application.Reportes.Queries. */
 const REPORTES: { clave: ClaveReporte; titulo: string; permiso: string }[] = [
@@ -57,6 +58,8 @@ const REPORTES: { clave: ClaveReporte; titulo: string; permiso: string }[] = [
   { clave: "actividadesTerminadas", titulo: "R15 - Actividades terminadas", permiso: "RPT.Ver" },
   { clave: "gantt", titulo: "R16 - Gantt de actividades", permiso: "RPT.Ver" },
   { clave: "trabajoPendiente", titulo: "R17 - Trabajo pendiente", permiso: "RPT.Ver" },
+  { clave: "costoReleases", titulo: "R18 - Costo por release", permiso: "RPT.Costos" },
+  { clave: "estadoProyectos", titulo: "R19 - Estado de proyectos", permiso: "RPT.Ver" },
 ];
 
 function primerDiaMes(): string {
@@ -321,6 +324,83 @@ function ReporteReleases() {
                 </TableRow>
               ))}
               {consulta.data.releases.length === 0 && <TableRow><TableCell colSpan={5}><Typography color="text.secondary">Sin releases en el periodo.</Typography></TableCell></TableRow>}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+    </Stack>
+  );
+}
+
+const formatoMoneda = (n: number) => n.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+const aHoras = (min: number) => (min / 60).toFixed(1);
+
+/**
+ * R18: costo por release. Registrado = lo capturado en tiempos x tarifa del que lo capturo
+ * (exacto). En proceso = horas laborales en estatus En Proceso x tarifa del asignado (estimado).
+ * El total toma, por item, lo registrado y solo si no hay registro, lo En proceso.
+ */
+function ReporteCostoReleases() {
+  const [desde, setDesde] = useState(primerDiaMes());
+  const [hasta, setHasta] = useState(hoyIso());
+  const [idProyecto, setIdProyecto] = useState<number | "">("");
+  const { opcionesProyecto } = useProyectosEquipos();
+  const consulta = useQuery({
+    queryKey: ["reporte-costo-releases", desde, hasta, idProyecto],
+    queryFn: () => obtenerReporteCostoReleases(desde, hasta, idProyecto === "" ? null : idProyecto),
+  });
+
+  return (
+    <Stack spacing={2}>
+      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+        <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <BotonExportar ruta="costo-releases" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="CostoReleases.xlsx" />
+        {consulta.data && (
+          <Chip size="small" label={`${consulta.data.totalReleases} releases - total ${formatoMoneda(consulta.data.costoTotal)} - promedio ${formatoMoneda(consulta.data.costoPromedioPorRelease)}`} />
+        )}
+      </Stack>
+      {consulta.isLoading && <LinearProgress />}
+      {consulta.isError && <Alert severity="error">No se pudo cargar el reporte.</Alert>}
+      {consulta.data && consulta.data.minutosSinTarifa > 0 && (
+        <Alert severity="warning">
+          {aHoras(consulta.data.minutosSinTarifa)} h no se pudieron valuar (usuario sin nivel o nivel sin tarifa vigente):
+          el costo esta subestimado.
+        </Alert>
+      )}
+      {consulta.data && (
+        <TableContainer component={Paper} variant="outlined">
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell>Release</TableCell><TableCell>Proyecto</TableCell><TableCell>Estatus</TableCell>
+                <TableCell align="right">Items</TableCell>
+                <TableCell align="right">H presupuesto</TableCell>
+                <TableCell align="right">H registradas</TableCell>
+                <TableCell align="right">Costo registrado</TableCell>
+                <TableCell align="right">H en proceso</TableCell>
+                <TableCell align="right">Costo en proceso</TableCell>
+                <TableCell align="right">Costo total</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {consulta.data.releases.map((r) => (
+                <TableRow key={r.idRelease} hover>
+                  <TableCell>{r.folio ?? r.version}</TableCell><TableCell>{r.proyecto}</TableCell><TableCell>{r.estatus}</TableCell>
+                  <TableCell align="right">{r.itemsIncluidos}</TableCell>
+                  <TableCell align="right">{aHoras(r.minutosPresupuesto)}</TableCell>
+                  <TableCell align="right">{aHoras(r.minutosRegistrados)}</TableCell>
+                  <TableCell align="right">{formatoMoneda(r.costoRegistrado)}</TableCell>
+                  <TableCell align="right">{aHoras(r.minutosEnProceso)}</TableCell>
+                  <TableCell align="right">{formatoMoneda(r.costoEnProceso)}</TableCell>
+                  <TableCell align="right">
+                    <Tooltip title={r.itemsCostoEstimado > 0 ? `${r.itemsCostoEstimado} item(s) sin registro de tiempo: se estimaron con horas en proceso` : "Todo sale de tiempo registrado"}>
+                      <span>{formatoMoneda(r.costoTotal)}{r.itemsCostoEstimado > 0 ? " *" : ""}</span>
+                    </Tooltip>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {consulta.data.releases.length === 0 && <TableRow><TableCell colSpan={10}><Typography color="text.secondary">Sin releases en el periodo.</Typography></TableCell></TableRow>}
             </TableBody>
           </Table>
         </TableContainer>
@@ -690,11 +770,13 @@ function ReporteAuditoria() {
   const [hasta, setHasta] = useState<string>("");
   const [usuario, setUsuario] = useState("");
   const [entidad, setEntidad] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const [page, setPage] = useState(1);
   const consulta = useQuery({
-    queryKey: ["reporte-auditoria", desde, hasta, usuario, entidad, page],
+    queryKey: ["reporte-auditoria", desde, hasta, usuario, entidad, busqueda, page],
     queryFn: () => obtenerReporteAuditoria({
-      desde: desde || null, hasta: hasta || null, usuario: usuario || null, entidad: entidad || null, page, pageSize: 50,
+      desde: desde || null, hasta: hasta || null, usuario: usuario || null, entidad: entidad || null,
+      busqueda: busqueda.trim() || null, page, pageSize: 50,
     }),
   });
 
@@ -702,24 +784,27 @@ function ReporteAuditoria() {
     <Stack spacing={2}>
       <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <TextField size="small" label="Usuario" value={usuario} onChange={(e) => setUsuario(e.target.value)} sx={{ width: 160 }} />
-        <TextField size="small" label="Entidad" value={entidad} onChange={(e) => setEntidad(e.target.value)} sx={{ width: 160 }} />
+        <TextField size="small" label="Usuario" value={usuario} onChange={(e) => { setUsuario(e.target.value); setPage(1); }} sx={{ width: 160 }} />
+        <TextField size="small" label="Entidad" value={entidad} onChange={(e) => { setEntidad(e.target.value); setPage(1); }} sx={{ width: 160 }} />
+        <TextField size="small" label="Buscar" placeholder="Folio, accion o detalle" value={busqueda}
+          onChange={(e) => { setBusqueda(e.target.value); setPage(1); }} sx={{ width: 260 }} />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
       {consulta.isError && <Alert severity="error">No se pudo cargar el reporte.</Alert>}
       {consulta.data && (
         <TableContainer component={Paper} variant="outlined">
           <Table size="small">
-            <TableHead><TableRow><TableCell>Fecha</TableCell><TableCell>Usuario</TableCell><TableCell>Entidad</TableCell><TableCell>Accion</TableCell><TableCell>Detalle</TableCell></TableRow></TableHead>
+            <TableHead><TableRow><TableCell>Fecha</TableCell><TableCell>Usuario</TableCell><TableCell>Entidad</TableCell><TableCell>Folio</TableCell><TableCell>Accion</TableCell><TableCell>Detalle</TableCell></TableRow></TableHead>
             <TableBody>
               {consulta.data.items.map((a) => (
                 <TableRow key={a.idBitacora} hover>
                   <TableCell>{new Date(a.fecha).toLocaleString()}</TableCell><TableCell>{a.usuario}</TableCell>
                   <TableCell>{a.entidad ?? "-"}{a.idEntidad ? ` #${a.idEntidad}` : ""}</TableCell>
+                  <TableCell>{a.folio ?? "-"}</TableCell>
                   <TableCell>{a.accion}</TableCell><TableCell>{a.detalle ?? "-"}</TableCell>
                 </TableRow>
               ))}
-              {consulta.data.items.length === 0 && <TableRow><TableCell colSpan={5}><Typography color="text.secondary">Sin movimientos.</Typography></TableCell></TableRow>}
+              {consulta.data.items.length === 0 && <TableRow><TableCell colSpan={6}><Typography color="text.secondary">Sin movimientos.</Typography></TableCell></TableRow>}
             </TableBody>
           </Table>
         </TableContainer>
@@ -749,6 +834,7 @@ function ReporteActividadesTerminadas() {
   const [folio, setFolio] = useState("");
   const [pagina, setPagina] = useState(0);
   const [expandido, setExpandido] = useState<number | null>(null);
+  const [pestana, setPestana] = useState(0);
 
   const { opcionesProyecto, opcionesEquipo } = useProyectosEquipos();
   const catalogos = useQuery({ queryKey: ["catalogos-bandeja"], queryFn: obtenerCatalogosBandeja, staleTime: 5 * 60_000 });
@@ -822,7 +908,16 @@ function ReporteActividadesTerminadas() {
         </Alert>
       )}
 
-      {totales && (
+      {consulta.data && (
+        <Tabs value={pestana} onChange={(_, v: number) => setPestana(v)} variant="scrollable" scrollButtons="auto"
+          sx={{ borderBottom: 1, borderColor: "divider" }}>
+          <Tab label={`Actividades (${totales?.items ?? 0})`} />
+          <Tab label={`Tickets (${consulta.data.totalesTickets.items})`} />
+          <Tab label={`Incidentes (${consulta.data.totalesIncidentes.items})`} />
+        </Tabs>
+      )}
+
+      {pestana === 0 && totales && (
         <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
           <Chip size="small" label={`Actividades: ${totales.items}`} />
           <Chip size="small" label={`En proceso: ${formatearMinutos(totales.minutosInvertidos)}`} />
@@ -837,7 +932,7 @@ function ReporteActividadesTerminadas() {
         </Stack>
       )}
 
-      {consulta.data && (
+      {pestana === 0 && consulta.data && (
         <TableContainer component={Paper} variant="outlined">
           <Table size="small">
             <TableHead>
@@ -926,7 +1021,7 @@ function ReporteActividadesTerminadas() {
         </TableContainer>
       )}
 
-      {items.length > FILAS_POR_PAGINA && (
+      {pestana === 0 && items.length > FILAS_POR_PAGINA && (
         <Stack direction="row" spacing={1}>
           <Button size="small" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)}>Anterior</Button>
           <Typography variant="body2" sx={{ alignSelf: "center" }}>
@@ -937,11 +1032,11 @@ function ReporteActividadesTerminadas() {
         </Stack>
       )}
 
-      {consulta.data && (
+      {pestana === 1 && consulta.data && (
         <SeccionTickets tickets={consulta.data.tickets} totales={consulta.data.totalesTickets}
           avisos={consulta.data.avisosTickets} />
       )}
-      {consulta.data && (
+      {pestana === 2 && consulta.data && (
         <SeccionIncidentes incidentes={consulta.data.incidentes} totales={consulta.data.totalesIncidentes}
           avisos={consulta.data.avisosIncidentes} />
       )}
@@ -1099,6 +1194,7 @@ function ReporteTrabajoPendiente() {
   const [incluirSuspendidos, setIncluirSuspendidos] = useState(true);
   const [pagina, setPagina] = useState(0);
   const [expandido, setExpandido] = useState<number | null>(null);
+  const [pestana, setPestana] = useState(0);
 
   const { opcionesProyecto, opcionesEquipo } = useProyectosEquipos();
   const catalogos = useQuery({ queryKey: ["catalogos-bandeja"], queryFn: obtenerCatalogosBandeja, staleTime: 5 * 60_000 });
@@ -1157,7 +1253,16 @@ function ReporteTrabajoPendiente() {
         </Alert>
       )}
 
-      {totales && consulta.data && (
+      {consulta.data && (
+        <Tabs value={pestana} onChange={(_, v: number) => setPestana(v)} variant="scrollable" scrollButtons="auto"
+          sx={{ borderBottom: 1, borderColor: "divider" }}>
+          <Tab label={`Actividades (${totales?.items ?? 0})`} />
+          <Tab label={`Tickets (${consulta.data.totalesTickets.items})`} />
+          <Tab label={`Incidentes (${consulta.data.totalesIncidentes.items})`} />
+        </Tabs>
+      )}
+
+      {pestana === 0 && totales && consulta.data && (
         <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
           <Chip size="small" label={`Corte: ${new Date(consulta.data.fechaCorte).toLocaleString()}`} />
           <Chip size="small" label={`Actividades: ${totales.items}`} />
@@ -1168,7 +1273,7 @@ function ReporteTrabajoPendiente() {
         </Stack>
       )}
 
-      {consulta.data && (
+      {pestana === 0 && consulta.data && (
         <TableContainer component={Paper} variant="outlined">
           <Table size="small">
             <TableHead>
@@ -1238,7 +1343,7 @@ function ReporteTrabajoPendiente() {
         </TableContainer>
       )}
 
-      {items.length > FILAS_POR_PAGINA && (
+      {pestana === 0 && items.length > FILAS_POR_PAGINA && (
         <Stack direction="row" spacing={1}>
           <Button size="small" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)}>Anterior</Button>
           <Typography variant="body2" sx={{ alignSelf: "center" }}>
@@ -1249,11 +1354,11 @@ function ReporteTrabajoPendiente() {
         </Stack>
       )}
 
-      {consulta.data && (
+      {pestana === 1 && consulta.data && (
         <SeccionTicketsPendientes tickets={consulta.data.tickets} totales={consulta.data.totalesTickets}
           avisos={consulta.data.avisosTickets} />
       )}
-      {consulta.data && (
+      {pestana === 2 && consulta.data && (
         <SeccionIncidentesPendientes incidentes={consulta.data.incidentes} totales={consulta.data.totalesIncidentes}
           avisos={consulta.data.avisosIncidentes} />
       )}
@@ -1611,6 +1716,8 @@ export function CatalogoReportesPage() {
         {reporteActivo === "actividadesTerminadas" && <ReporteActividadesTerminadas />}
         {reporteActivo === "gantt" && <ReporteGantt />}
         {reporteActivo === "trabajoPendiente" && <ReporteTrabajoPendiente />}
+        {reporteActivo === "costoReleases" && <ReporteCostoReleases />}
+        {reporteActivo === "estadoProyectos" && <ReporteEstadoProyectos />}
       </Box>
     </Box>
   );

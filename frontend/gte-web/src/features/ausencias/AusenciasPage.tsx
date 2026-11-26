@@ -13,6 +13,7 @@ import { ComboBuscable, ComboBuscableMultiple } from "../../shared/components/Co
 import { EncabezadoOrdenable } from "../../shared/components/EncabezadoOrdenable";
 import { useSesion } from "../../shared/api/sesion";
 import { obtenerCatalogosBandeja, type AccionDisponible } from "../../shared/api/workitems";
+import { CalendarioAusencias } from "./CalendarioAusencias";
 import {
   actualizarAusencia, cambiarEstatusAusencia, colorEstatusAusencia, contarAusenciasPendientes,
   crearAusencia, ESTATUS_AUSENCIA, obtenerAccionesAusencia, obtenerBandejaAusencias,
@@ -67,11 +68,17 @@ export function AusenciasPage() {
     <Box sx={{ p: 2 }}>
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>Ausencias</Typography>
 
-      {puedeGestionar && (
-        <Tabs value={pestana} onChange={(_, valor) => setPestana(valor as number)} sx={{ mb: 2 }}>
-          <Tab label="Mis ausencias" />
-          <Tab label={`Por aprobar${pendientes.data ? ` (${pendientes.data})` : ""}`} />
-        </Tabs>
+      <Tabs value={pestana} onChange={(_, valor) => setPestana(valor as number)} sx={{ mb: 2 }}>
+        <Tab label="Mis ausencias" />
+        <Tab label="Calendario" />
+        {puedeGestionar && <Tab label={`Por aprobar${pendientes.data ? ` (${pendientes.data})` : ""}`} />}
+      </Tabs>
+
+      {pestana === 1 && (
+        <CalendarioAusencias
+          puedeVerTodos={puedeGestionar}
+          estatusCatalogo={catalogos.data?.estatus ?? []}
+        />
       )}
 
       {pestana === 0 && (
@@ -83,7 +90,7 @@ export function AusenciasPage() {
         />
       )}
 
-      {pestana === 1 && puedeGestionar && (
+      {pestana === 2 && puedeGestionar && (
         <BandejaAusencias
           tipos={catalogos.data?.tipos ?? []}
           estatusCatalogo={catalogos.data?.estatus ?? []}

@@ -82,6 +82,50 @@ export interface CostoProyecto {
   detallePorUsuario: CostoUsuario[];
 }
 
+/* ---------- Consulta de costo por dimension ---------- */
+
+export type AgruparCosto = "proyecto" | "sprint" | "release" | "ingeniero";
+
+export interface CostoConsultaFila {
+  id: number | null;
+  /** Folio del sprint o del release; solo viene al agrupar por esas dos dimensiones. */
+  folio: string | null;
+  nombre: string;
+  horas: number;
+  costo: number;
+  items: number;
+  porcentajeDelCosto: number;
+  minutosSinTarifa: number;
+}
+
+export interface CostoConsulta {
+  desde: string;
+  hasta: string;
+  agruparPor: AgruparCosto;
+  horas: number;
+  costo: number;
+  minutosSinTarifa: number;
+  filas: CostoConsultaFila[];
+}
+
+export interface FiltroCostoConsulta {
+  agruparPor: AgruparCosto;
+  desde: string;
+  hasta: string;
+  idProyecto?: number | null;
+  idSprint?: number | null;
+  idRelease?: number | null;
+  idUsuario?: number | null;
+}
+
+export async function obtenerCostoConsulta(filtro: FiltroCostoConsulta) {
+  const params = new URLSearchParams();
+  for (const [clave, valor] of Object.entries(filtro)) {
+    if (valor !== null && valor !== undefined && valor !== "") params.set(clave, String(valor));
+  }
+  return obtener<CostoConsulta>("/api/v1/costeo/consulta", params);
+}
+
 export async function obtenerCostoProyecto(idProyecto: number, anio: number) {
   const params = new URLSearchParams();
   params.set("anio", String(anio));

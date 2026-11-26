@@ -26,6 +26,7 @@ const ESTILOS_IMPRESION = (
         position: "absolute", left: 0, top: 0, width: "100%", padding: 0,
         WebkitPrintColorAdjust: "exact", printColorAdjust: "exact",
         fontSize: "10pt", lineHeight: 1.25,
+        boxSizing: "border-box", overflow: "visible", overflowWrap: "anywhere",
       },
       ".no-imprimir": { display: "none !important" },
       // Las tablas del instructivo no se deben partir a la mitad de un renglon.

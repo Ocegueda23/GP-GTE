@@ -187,6 +187,8 @@ builder.Services.AddScoped<GTE.Application.Interfaces.INotificacionQueryService,
 // Modulo Reportes (solo lectura, sin repositorio de escritura)
 builder.Services.AddScoped<GTE.Application.Interfaces.IReportesQueryService, GTE.Infrastructure.Services.ReportesQueryService>();
 builder.Services.AddSingleton<GTE.Application.Interfaces.IExportadorExcel, GTE.Infrastructure.Services.ExportadorExcelClosedXml>();
+builder.Services.AddSingleton<GTE.Application.Interfaces.IPlantillaCargaWorkItems, GTE.Infrastructure.Services.PlantillaCargaWorkItemsClosedXml>();
+builder.Services.AddScoped<GTE.Application.Interfaces.ICargaMasivaQueryService, GTE.Infrastructure.Services.CargaMasivaQueryService>();
 builder.Services.AddScoped<GTE.Application.Interfaces.IServicioNotificaciones, GTE.Infrastructure.Services.ServicioNotificaciones>();
 builder.Services.AddScoped<GTE.Application.Interfaces.INotificadorTiempoReal, GTE.WebApi.Hubs.NotificadorSignalR>();
 // Canal Correo: sin credenciales SMTP en este entorno, Smtp:Habilitado queda en false por
@@ -353,7 +355,12 @@ if (app.Environment.IsDevelopment())
 // el unico archivo que debe revalidarse en cada carga es index.html.
 static void ConfigurarCacheSpa(StaticFileResponseContext contexto)
 {
-    var esHtml = contexto.File.Name.EndsWith(".html", StringComparison.OrdinalIgnoreCase);
+    // sw.js y el manifest tambien se revalidan siempre: sw.js no tiene hash en el nombre y, si el
+    // navegador lo cacheara, un service worker nuevo nunca llegaria a los usuarios (PWA).
+    var nombre = contexto.File.Name;
+    var esHtml = nombre.EndsWith(".html", StringComparison.OrdinalIgnoreCase)
+        || nombre.Equals("sw.js", StringComparison.OrdinalIgnoreCase)
+        || nombre.Equals("manifest.webmanifest", StringComparison.OrdinalIgnoreCase);
     contexto.Context.Response.Headers.CacheControl = esHtml
         ? "no-cache, no-store, must-revalidate"
         : "public, max-age=31536000, immutable";

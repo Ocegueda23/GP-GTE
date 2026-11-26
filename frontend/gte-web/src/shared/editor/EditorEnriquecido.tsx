@@ -15,7 +15,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { subirArchivo, subirArchivoBorrador, type Archivo } from "../api/archivos";
 import { ImagenProtegida } from "./ImagenProtegida";
 import { FontSize } from "./FontSize";
-import { ESTILOS_TABLA } from "./estilosTabla";
+import { ESTILOS_TABLA, ESTILOS_TEXTO_LARGO } from "./estilosTabla";
 import { normalizarHtmlLegado } from "./textoPlano";
 
 const TAMANOS_LETRA = ["12px", "14px", "16px", "18px", "24px"];
@@ -222,6 +222,7 @@ export function EditorEnriquecido({
         "& .editor-enriquecido p.is-editor-empty:first-of-type::before": {
           content: "attr(data-placeholder)", color: "text.disabled", float: "left", height: 0, pointerEvents: "none",
         },
+        ...ESTILOS_TEXTO_LARGO,
         ...(soportaTablas ? ESTILOS_TABLA : {}),
       }}>
         <EditorContent editor={editor} />

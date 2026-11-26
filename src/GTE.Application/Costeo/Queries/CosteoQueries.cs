@@ -51,6 +51,36 @@ public class ObtenerPresupuestosProyectoHandler(ICosteoQueryService consultas, I
     }
 }
 
+public record ObtenerCostoConsultaQuery(
+    string AgruparPor, DateOnly Desde, DateOnly Hasta, int? IdProyecto, int? IdSprint, int? IdRelease, int? IdUsuario)
+    : IRequest<CostoConsultaResponse>;
+
+public class ObtenerCostoConsultaHandler(ICosteoQueryService consultas, IVerificadorPermisos permisos)
+    : IRequestHandler<ObtenerCostoConsultaQuery, CostoConsultaResponse>
+{
+    private static readonly string[] Dimensiones = ["proyecto", "sprint", "release", "ingeniero"];
+
+    public async Task<CostoConsultaResponse> Handle(
+        ObtenerCostoConsultaQuery query, CancellationToken cancellationToken)
+    {
+        await GuardCosteo.ExigirVerAsync(permisos, cancellationToken);
+
+        var agruparPor = (query.AgruparPor ?? string.Empty).Trim().ToLowerInvariant();
+        if (!Dimensiones.Contains(agruparPor))
+        {
+            throw new BusinessException("Agrupa por proyecto, sprint, release o ingeniero.");
+        }
+        if (query.Desde > query.Hasta)
+        {
+            throw new BusinessException("La fecha de inicio no puede ser posterior a la fecha fin.");
+        }
+
+        return await consultas.ObtenerCostoConsultaAsync(
+            agruparPor, query.Desde, query.Hasta, query.IdProyecto, query.IdSprint, query.IdRelease,
+            query.IdUsuario, cancellationToken);
+    }
+}
+
 public record ObtenerCostoProyectoQuery(int IdProyecto, int Anio) : IRequest<CostoProyectoResponse>;
 
 public class ObtenerCostoProyectoHandler(ICosteoQueryService consultas, IVerificadorPermisos permisos)

@@ -45,6 +45,7 @@ import { CatalogoReportesPage } from "./features/reportes/CatalogoReportesPage";
 import { AdminPage } from "./features/admin/AdminPage";
 import { CasosPruebaPage } from "./features/calidad/CasosPruebaPage";
 import { WorkflowsPage } from "./features/admin/WorkflowsPage";
+import { CargaWorkItemsPage } from "./features/admin/CargaWorkItemsPage";
 import { CatalogosPage } from "./features/catalogos/CatalogosPage";
 import { CatalogosAdminPage } from "./features/catalogos/admin/CatalogosAdminPage";
 import { ManualUsuarioPage } from "./features/ayuda/ManualUsuarioPage";
@@ -335,6 +336,7 @@ const SECCIONES_MENU: { seccion: string; opciones: OpcionMenu[] }[] = [
       { ruta: "/catalogos/admin", etiqueta: "Administrar catalogos", permiso: "ADM.CatalogoGenerico" },
       { ruta: "/admin", etiqueta: "Administracion", permiso: ["ADM.Usuarios", "ADM.Roles"] },
       { ruta: "/admin/workflows", etiqueta: "Workflows", permiso: "ADM.Workflows" },
+      { ruta: "/admin/carga-workitems", etiqueta: "Carga de work items", permiso: "WI.CargaMasiva" },
       { ruta: "/centro-mando/catalogo", etiqueta: "Indicadores de gestion", permiso: "GES.Administrar" },
     ],
   },
@@ -680,6 +682,7 @@ function AplicacionAutenticada({ modo, alternarModo }: { modo: PaletteMode; alte
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="/calidad/casos-prueba" element={<CasosPruebaPage />} />
                 <Route path="/admin/workflows" element={<WorkflowsPage />} />
+                <Route path="/admin/carga-workitems" element={<CargaWorkItemsPage />} />
                 <Route path="/conocimiento" element={<ConocimientoPage />} />
                 <Route path="/conocimiento/:id" element={<DetalleArticuloPage />} />
                 <Route path="/reglas-negocio" element={<ReglasNegocioPage />} />

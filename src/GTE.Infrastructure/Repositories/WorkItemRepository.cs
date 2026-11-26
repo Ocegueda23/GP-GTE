@@ -252,6 +252,113 @@ public class WorkItemRepository(FabricaContexto fabrica, AuditContext auditoria)
         return registro.IdRegistroTiempo;
     }
 
+    public async Task<IReadOnlyList<int>> ImportarCargaMasivaAsync(
+        IReadOnlyList<WorkItemCargaPlan> lote, CancellationToken cancellationToken = default)
+    {
+        await using var contexto = Fabrica.ConectarContexto<DbContextGTE>();
+        await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
+
+        var ids = new List<int>(lote.Count);
+        var usuarioMovto = Auditoria.Usuario.Length > 50 ? Auditoria.Usuario[..50] : Auditoria.Usuario;
+
+        foreach (var plan in lote)
+        {
+            // Via deliberadamente distinta del motor de workflow: es trabajo historico ya
+            // ocurrido, con fechas reales, que el motor (que estampa "ahora" y exige
+            // ownership/pruebas/un solo item En Proceso) no sabe representar. Por eso el
+            // acceso esta detras de WI.CargaMasiva y deja su propio rastro en historial y bitacora.
+            var entidad = new TblWorkItem
+            {
+                Folio = plan.Folio,
+                IdTipoWorkItem = plan.IdTipoWorkItem,
+                IdProyecto = plan.IdProyecto,
+                Titulo = plan.Titulo,
+                Descripcion = plan.DescripcionHtml,
+                IdEstatusWorkItem = plan.IdEstatusFinal,
+                IdPrioridad = plan.IdPrioridad,
+                IdComplejidad = plan.IdComplejidad,
+                IdAsignado = plan.IdAsignado,
+                PuntosHistoria = plan.PuntosHistoria,
+                MinutosPresupuesto = plan.MinutosPresupuesto,
+                FechaInicio = plan.FechaInicio,
+                FechaFin = plan.FechaFin,
+                UsuarioRegistro = Auditoria.Usuario,
+                UsuarioMovto = usuarioMovto,
+                FechaMovto = DateTime.Now,
+                Activo = true   // trampa de EF con bit DEFAULT 1: toda alta lo fija explicito
+            };
+            contexto.TblWorkItem.Add(entidad);
+            await contexto.SaveChangesAsync(cancellationToken);
+
+            // Historial de estatus: Pendiente (alta) [-> En Proceso -> Terminado], con las
+            // fechas reales del trabajo para que las metricas de flujo cuenten el tiempo real.
+            contexto.TblHistorialEstatus.Add(new TblHistorialEstatus
+            {
+                Proceso = "WorkItem",
+                IdRegistro = entidad.IdWorkItem,
+                IdEstatus = EstatusWorkItem.Pendiente,
+                Accion = "ALTA",
+                FechaInicio = plan.FechaInicio,
+                FechaFin = plan.FechaInicio,
+                Usuario = Auditoria.Usuario,
+                Motivo = "Carga masiva"
+            });
+            if (plan.IdEstatusFinal == EstatusWorkItem.Terminado)
+            {
+                contexto.TblHistorialEstatus.Add(new TblHistorialEstatus
+                {
+                    Proceso = "WorkItem",
+                    IdRegistro = entidad.IdWorkItem,
+                    IdEstatus = EstatusWorkItem.EnProceso,
+                    Accion = AccionesWorkItem.Iniciar,
+                    FechaInicio = plan.FechaInicio,
+                    FechaFin = plan.FechaFin,
+                    Usuario = Auditoria.Usuario,
+                    Motivo = "Carga masiva"
+                });
+                contexto.TblHistorialEstatus.Add(new TblHistorialEstatus
+                {
+                    Proceso = "WorkItem",
+                    IdRegistro = entidad.IdWorkItem,
+                    IdEstatus = EstatusWorkItem.Terminado,
+                    Accion = AccionesWorkItem.Terminar,
+                    FechaInicio = plan.FechaFin ?? plan.FechaInicio,
+                    Usuario = Auditoria.Usuario,
+                    Motivo = "Carga masiva"
+                });
+            }
+
+            foreach (var tiempo in plan.Tiempos)
+            {
+                contexto.TblRegistroTiempo.Add(new TblRegistroTiempo
+                {
+                    IdWorkItem = entidad.IdWorkItem,
+                    IdUsuario = plan.IdAsignado,
+                    Fecha = tiempo.Fecha,
+                    Minutos = tiempo.Minutos,
+                    Descripcion = plan.DescripcionAvance,
+                    UsuarioRegistro = Auditoria.Usuario,
+                    Activo = true
+                });
+            }
+
+            await contexto.SaveChangesAsync(cancellationToken);
+            ids.Add(entidad.IdWorkItem);
+        }
+
+        await transaccion.CommitAsync(cancellationToken);
+
+        // La bitacora va con contexto propio y DESPUES del commit: solo deja rastro de lo que
+        // si quedo guardado.
+        for (var i = 0; i < lote.Count; i++)
+        {
+            await RegistrarBitacoraAsync("WorkItem", ids[i], "CARGA_MASIVA",
+                $"{lote[i].Folio}: {lote[i].Tiempos.Sum(t => t.Minutos)} min", cancellationToken);
+        }
+
+        return ids;
+    }
+
     private void MarcarMovimiento(TblWorkItem entidad)
     {
         entidad.UsuarioMovto = Auditoria.Usuario.Length > 50

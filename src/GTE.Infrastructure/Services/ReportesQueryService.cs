@@ -1,6 +1,7 @@
 using GTE.Application.Common;
 using GTE.Application.DTOs.Responses.Reportes;
 using GTE.Application.Interfaces;
+using GTE.Domain.Administracion;
 using GTE.Domain.Entregas;
 using GTE.Domain.Exceptions;
 using GTE.Domain.Operacion;
@@ -324,6 +325,151 @@ public class ReportesQueryService(FabricaContexto fabrica, ICalendarioLaboral ca
             Desde = desde, Hasta = hasta, TotalReleases = items.Count,
             FrecuenciaPorSemana = Math.Round(items.Count / (diasPeriodo / 7m), 2),
             Releases = items,
+        };
+    }
+
+    /// <summary>
+    /// R18: costo por release. Los items del release son los de tblWorkItem.IdRelease (activos,
+    /// cualquier estatus: el tiempo ya gastado en un item cancelado tambien costo). Dos fuentes
+    /// de horas, ver CostoReleaseItemResponse: lo registrado se valua exacto; lo En Proceso se
+    /// estima con la tarifa del asignado. CostoTotal elige por item para no duplicar.
+    /// </summary>
+    public async Task<CostoReleasesReporteResponse> ObtenerCostoReleasesAsync(
+        DateOnly desde, DateOnly hasta, int? idProyecto, CancellationToken cancellationToken = default)
+    {
+        await using var contexto = fabrica.ConectarContexto<DbContextGTE>();
+        var (inicio, fin) = RangoFechas(desde, hasta);
+
+        var releases = await contexto.TblRelease.AsNoTracking()
+            .Where(r => r.Activo && r.FechaRegistro >= inicio && r.FechaRegistro <= fin
+                && (idProyecto == null || r.IdProyecto == idProyecto))
+            .Select(r => new
+            {
+                r.IdRelease, r.Folio, r.Version, r.IdProyecto, Proyecto = r.IdProyectoNavigation.Nombre,
+                Estatus = r.IdEstatusReleaseNavigation.Descripcion, r.FechaLiberacion,
+            })
+            .ToListAsync(cancellationToken);
+
+        var ids = releases.Select(r => r.IdRelease).ToList();
+
+        var items = ids.Count == 0
+            ? []
+            : await contexto.TblWorkItem.AsNoTracking()
+                .Where(w => w.Activo && w.IdRelease != null && ids.Contains(w.IdRelease.Value))
+                .Select(w => new
+                {
+                    w.IdWorkItem, IdRelease = w.IdRelease!.Value, w.IdAsignado, w.MinutosPresupuesto,
+                    Fecha = w.FechaFin ?? w.FechaInicio ?? w.FechaRegistro,
+                })
+                .ToListAsync(cancellationToken);
+
+        var registros = ids.Count == 0
+            ? []
+            : await (
+                from rt in contexto.TblRegistroTiempo.AsNoTracking()
+                join c in contexto.VwCostoRegistroTiempo.AsNoTracking() on rt.IdRegistroTiempo equals c.IdRegistroTiempo
+                join w in contexto.TblWorkItem.AsNoTracking() on rt.IdWorkItem equals w.IdWorkItem
+                where rt.Activo && w.Activo && w.IdRelease != null && ids.Contains(w.IdRelease.Value)
+                select new { w.IdWorkItem, c.Minutos, c.Costo, c.CostoHora })
+                .ToListAsync(cancellationToken);
+
+        var itemIds = items.Select(i => i.IdWorkItem).ToList();
+        var invertidos = itemIds.Count == 0
+            ? []
+            : await contexto.VwTiempoInvertido.AsNoTracking()
+                .Where(v => itemIds.Contains(v.IdWorkItem))
+                .Select(v => new { v.IdWorkItem, Minutos = v.MinutosInvertidos ?? 0 })
+                .ToListAsync(cancellationToken);
+
+        // Tarifa vigente = la de mayor VigenciaDesde <= fecha (igual que dbo.vwCostoRegistroTiempo).
+        var asignados = items.Where(i => i.IdAsignado != null).Select(i => i.IdAsignado!.Value).Distinct().ToList();
+        var nivelPorUsuario = asignados.Count == 0
+            ? new Dictionary<int, int?>()
+            : await contexto.TblUsuario.AsNoTracking()
+                .Where(u => asignados.Contains(u.IdUsuario))
+                .ToDictionaryAsync(u => u.IdUsuario, u => u.IdNivel, cancellationToken);
+        var tarifas = await contexto.TblTarifaNivel.AsNoTracking()
+            .Where(t => t.Activo)
+            .Select(t => new { t.IdNivel, t.CostoHora, t.VigenciaDesde })
+            .ToListAsync(cancellationToken);
+
+        decimal? TarifaDe(int? idAsignado, DateTime fecha)
+        {
+            if (idAsignado == null || !nivelPorUsuario.TryGetValue(idAsignado.Value, out var nivel) || nivel == null)
+            {
+                return null;
+            }
+            var dia = DateOnly.FromDateTime(fecha);
+            return tarifas.Where(t => t.IdNivel == nivel && t.VigenciaDesde <= dia)
+                .OrderByDescending(t => t.VigenciaDesde)
+                .Select(t => (decimal?)t.CostoHora)
+                .FirstOrDefault();
+        }
+
+        var registroPorItem = registros.GroupBy(r => r.IdWorkItem).ToDictionary(g => g.Key);
+        var invertidoPorItem = invertidos.ToDictionary(v => v.IdWorkItem, v => v.Minutos);
+
+        var filas = releases.Select(r =>
+        {
+            decimal costoRegistrado = 0, costoEnProceso = 0, costoTotal = 0;
+            int minRegistrados = 0, minEnProceso = 0, minSinTarifa = 0, estimados = 0, minPresupuesto = 0;
+            var delRelease = items.Where(i => i.IdRelease == r.IdRelease).ToList();
+
+            foreach (var item in delRelease)
+            {
+                minPresupuesto += item.MinutosPresupuesto ?? 0;
+
+                var tieneRegistro = registroPorItem.TryGetValue(item.IdWorkItem, out var grupo);
+                var costoItemRegistrado = tieneRegistro ? grupo!.Sum(x => x.Costo) : 0m;
+                if (tieneRegistro)
+                {
+                    minRegistrados += grupo!.Sum(x => x.Minutos);
+                    minSinTarifa += grupo!.Where(x => x.CostoHora == null).Sum(x => x.Minutos);
+                    costoRegistrado += costoItemRegistrado;
+                }
+
+                invertidoPorItem.TryGetValue(item.IdWorkItem, out var minItemEnProceso);
+                var tarifa = TarifaDe(item.IdAsignado, item.Fecha);
+                var costoItemEnProceso = minItemEnProceso / 60m * (tarifa ?? 0m);
+                minEnProceso += minItemEnProceso;
+                costoEnProceso += costoItemEnProceso;
+
+                if (tieneRegistro)
+                {
+                    costoTotal += costoItemRegistrado;
+                }
+                else if (minItemEnProceso > 0)
+                {
+                    costoTotal += costoItemEnProceso;
+                    estimados++;
+                    if (tarifa == null)
+                    {
+                        minSinTarifa += minItemEnProceso;
+                    }
+                }
+            }
+
+            return new CostoReleaseItemResponse
+            {
+                IdRelease = r.IdRelease, Folio = r.Folio, Version = r.Version,
+                IdProyecto = r.IdProyecto, Proyecto = r.Proyecto, Estatus = r.Estatus,
+                FechaLiberacion = r.FechaLiberacion, ItemsIncluidos = delRelease.Count,
+                MinutosPresupuesto = minPresupuesto,
+                MinutosRegistrados = minRegistrados, CostoRegistrado = Math.Round(costoRegistrado, 2),
+                MinutosEnProceso = minEnProceso, CostoEnProceso = Math.Round(costoEnProceso, 2),
+                CostoTotal = Math.Round(costoTotal, 2), ItemsCostoEstimado = estimados,
+                MinutosSinTarifa = minSinTarifa,
+            };
+        }).OrderByDescending(r => r.CostoTotal).ToList();
+
+        var total = filas.Sum(f => f.CostoTotal);
+        return new CostoReleasesReporteResponse
+        {
+            Desde = desde, Hasta = hasta, TotalReleases = filas.Count,
+            CostoTotal = total,
+            CostoPromedioPorRelease = filas.Count == 0 ? 0 : Math.Round(total / filas.Count, 2),
+            MinutosSinTarifa = filas.Sum(f => f.MinutosSinTarifa),
+            Releases = filas,
         };
     }
 
@@ -745,7 +891,7 @@ public class ReportesQueryService(FabricaContexto fabrica, ICalendarioLaboral ca
     /// <summary>R14: movimientos de bitacora (tblBitacora) por usuario/entidad/rango, paginado.</summary>
     public async Task<PagedResult<AuditoriaItemResponse>> ObtenerAuditoriaAsync(
         DateOnly? desde, DateOnly? hasta, string? usuario, string? entidad,
-        int page, int pageSize, CancellationToken cancellationToken = default)
+        int page, int pageSize, string? busqueda = null, CancellationToken cancellationToken = default)
     {
         await using var contexto = fabrica.ConectarContexto<DbContextGTE>();
 
@@ -754,6 +900,32 @@ public class ReportesQueryService(FabricaContexto fabrica, ICalendarioLaboral ca
         if (hasta.HasValue) consulta = consulta.Where(b => b.Fecha <= hasta.Value.ToDateTime(TimeOnly.MaxValue));
         if (!string.IsNullOrWhiteSpace(usuario)) consulta = consulta.Where(b => b.Usuario.Contains(usuario));
         if (!string.IsNullOrWhiteSpace(entidad)) consulta = consulta.Where(b => b.Entidad == entidad);
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            var texto = busqueda.Trim();
+            // El folio no vive en la bitacora: se buscan antes los registros cuyo folio coincide
+            // y se filtra por (entidad, id). El resto del texto va contra las columnas propias.
+            var idsWorkItem = await contexto.TblWorkItem.AsNoTracking().Where(x => x.Folio.Contains(texto)).Select(x => (int?)x.IdWorkItem).ToListAsync(cancellationToken);
+            var idsRelease = await contexto.TblRelease.AsNoTracking().Where(x => x.Folio != null && x.Folio.Contains(texto)).Select(x => (int?)x.IdRelease).ToListAsync(cancellationToken);
+            var idsSprint = await contexto.TblSprint.AsNoTracking().Where(x => x.Folio != null && x.Folio.Contains(texto)).Select(x => (int?)x.IdSprint).ToListAsync(cancellationToken);
+            var idsProyecto = await contexto.TblProyecto.AsNoTracking().Where(x => (x.Folio != null && x.Folio.Contains(texto)) || x.Clave.Contains(texto)).Select(x => (int?)x.IdProyecto).ToListAsync(cancellationToken);
+            var idsIncidente = await contexto.TblIncidente.AsNoTracking().Where(x => x.Folio != null && x.Folio.Contains(texto)).Select(x => (int?)x.IdIncidente).ToListAsync(cancellationToken);
+            var idsTicket = await contexto.TblTicket.AsNoTracking().Where(x => x.Folio != null && x.Folio.Contains(texto)).Select(x => (int?)x.IdTicket).ToListAsync(cancellationToken);
+            var idsSolicitud = await contexto.TblSolicitud.AsNoTracking().Where(x => x.Folio != null && x.Folio.Contains(texto)).Select(x => (int?)x.IdSolicitud).ToListAsync(cancellationToken);
+
+            consulta = consulta.Where(b =>
+                b.Usuario.Contains(texto) || b.Accion.Contains(texto)
+                || (b.Entidad != null && b.Entidad.Contains(texto))
+                || (b.Detalle != null && b.Detalle.Contains(texto))
+                || (b.Entidad == "WorkItem" && idsWorkItem.Contains(b.IdEntidad))
+                || (b.Entidad == "Release" && idsRelease.Contains(b.IdEntidad))
+                || (b.Entidad == "Sprint" && idsSprint.Contains(b.IdEntidad))
+                || (b.Entidad == "Proyecto" && idsProyecto.Contains(b.IdEntidad))
+                || (b.Entidad == "Incidente" && idsIncidente.Contains(b.IdEntidad))
+                || (b.Entidad == "Ticket" && idsTicket.Contains(b.IdEntidad))
+                || (b.Entidad == "Solicitud" && idsSolicitud.Contains(b.IdEntidad)));
+        }
 
         var total = await consulta.CountAsync(cancellationToken);
         var items = await consulta
@@ -767,7 +939,61 @@ public class ReportesQueryService(FabricaContexto fabrica, ICalendarioLaboral ca
             })
             .ToListAsync(cancellationToken);
 
+        await CompletarFoliosAuditoriaAsync(contexto, items, cancellationToken);
+
         return new PagedResult<AuditoriaItemResponse> { Items = items, Page = page, PageSize = pageSize, TotalItems = total };
+    }
+
+    /// <summary>Pone el folio del registro afectado en cada renglon de la pagina (una consulta por entidad).</summary>
+    private static async Task CompletarFoliosAuditoriaAsync(
+        DbContextGTE contexto, List<AuditoriaItemResponse> items, CancellationToken cancellationToken)
+    {
+        List<int> Ids(string entidad) => items
+            .Where(i => i.Entidad == entidad && i.IdEntidad.HasValue)
+            .Select(i => i.IdEntidad!.Value).Distinct().ToList();
+
+        var folios = new Dictionary<(string, int), string?>();
+
+        var wi = Ids("WorkItem");
+        if (wi.Count > 0)
+            foreach (var x in await contexto.TblWorkItem.AsNoTracking().Where(x => wi.Contains(x.IdWorkItem))
+                .Select(x => new { Id = x.IdWorkItem, x.Folio }).ToListAsync(cancellationToken))
+                folios[("WorkItem", x.Id)] = x.Folio;
+        var rel = Ids("Release");
+        if (rel.Count > 0)
+            foreach (var x in await contexto.TblRelease.AsNoTracking().Where(x => rel.Contains(x.IdRelease))
+                .Select(x => new { Id = x.IdRelease, x.Folio }).ToListAsync(cancellationToken))
+                folios[("Release", x.Id)] = x.Folio;
+        var spr = Ids("Sprint");
+        if (spr.Count > 0)
+            foreach (var x in await contexto.TblSprint.AsNoTracking().Where(x => spr.Contains(x.IdSprint))
+                .Select(x => new { Id = x.IdSprint, x.Folio }).ToListAsync(cancellationToken))
+                folios[("Sprint", x.Id)] = x.Folio;
+        var pry = Ids("Proyecto");
+        if (pry.Count > 0)
+            foreach (var x in await contexto.TblProyecto.AsNoTracking().Where(x => pry.Contains(x.IdProyecto))
+                .Select(x => new { Id = x.IdProyecto, x.Folio }).ToListAsync(cancellationToken))
+                folios[("Proyecto", x.Id)] = x.Folio;
+        var inc = Ids("Incidente");
+        if (inc.Count > 0)
+            foreach (var x in await contexto.TblIncidente.AsNoTracking().Where(x => inc.Contains(x.IdIncidente))
+                .Select(x => new { Id = x.IdIncidente, x.Folio }).ToListAsync(cancellationToken))
+                folios[("Incidente", x.Id)] = x.Folio;
+        var tkt = Ids("Ticket");
+        if (tkt.Count > 0)
+            foreach (var x in await contexto.TblTicket.AsNoTracking().Where(x => tkt.Contains(x.IdTicket))
+                .Select(x => new { Id = x.IdTicket, x.Folio }).ToListAsync(cancellationToken))
+                folios[("Ticket", x.Id)] = x.Folio;
+        var sol = Ids("Solicitud");
+        if (sol.Count > 0)
+            foreach (var x in await contexto.TblSolicitud.AsNoTracking().Where(x => sol.Contains(x.IdSolicitud))
+                .Select(x => new { Id = x.IdSolicitud, x.Folio }).ToListAsync(cancellationToken))
+                folios[("Solicitud", x.Id)] = x.Folio;
+
+        foreach (var item in items)
+            if (item.Entidad is not null && item.IdEntidad.HasValue
+                && folios.TryGetValue((item.Entidad, item.IdEntidad.Value), out var folio))
+                item.Folio = folio;
     }
 
     private static (DateTime Inicio, DateTime Fin) RangoFechas(DateOnly desde, DateOnly hasta)
@@ -1312,6 +1538,137 @@ public class ReportesQueryService(FabricaContexto fabrica, ICalendarioLaboral ca
             FechaCorte = corte, Items = items, Totales = totales, Truncado = truncado,
             Tickets = tickets, TotalesTickets = totalesTickets, AvisosTickets = avisosTickets,
             Incidentes = incidentes, TotalesIncidentes = totalesIncidentes, AvisosIncidentes = avisosIncidentes,
+        };
+    }
+
+    /// <summary>
+    /// R19: una consulta agrupada por tabla (nunca una por proyecto) y el semaforo se califica en
+    /// memoria con la regla unica del dominio.
+    /// </summary>
+    public async Task<EstadoProyectosReporteResponse> ObtenerEstadoProyectosAsync(
+        int? idPrograma, int? idResponsable, int? idEstatusProyecto, bool incluirCerrados,
+        CancellationToken cancellationToken = default)
+    {
+        await using var contexto = fabrica.ConectarContexto<DbContextGTE>();
+        var corte = DateTime.Now;
+        var hoy = DateOnly.FromDateTime(corte);
+
+        var proyectos = await contexto.TblProyecto.AsNoTracking()
+            .Where(p => p.Activo
+                && (idPrograma == null || p.IdPrograma == idPrograma)
+                && (idResponsable == null || p.IdResponsable == idResponsable)
+                && (idEstatusProyecto == null || p.IdEstatusProyecto == idEstatusProyecto)
+                && (incluirCerrados || idEstatusProyecto != null
+                    || (p.IdEstatusProyecto != EstatusProyecto.Cerrado && p.IdEstatusProyecto != EstatusProyecto.Cancelado)))
+            .OrderBy(p => p.Clave)
+            .Select(p => new
+            {
+                p.IdProyecto, p.Clave, p.Nombre, p.EsMantenimiento, p.FechaInicioPlan, p.FechaFinPlan,
+                Programa = p.IdProgramaNavigation != null ? p.IdProgramaNavigation.Nombre : null,
+                Responsable = p.IdResponsableNavigation != null ? p.IdResponsableNavigation.Nombre : null,
+                Estatus = p.IdEstatusProyectoNavigation.Descripcion,
+            })
+            .ToListAsync(cancellationToken);
+
+        var ids = proyectos.Select(p => p.IdProyecto).ToList();
+
+        var items = await contexto.TblWorkItem.AsNoTracking()
+            .Where(w => w.Activo && ids.Contains(w.IdProyecto) && w.IdEstatusWorkItem != EstatusWorkItem.Cancelado)
+            .Select(w => new
+            {
+                w.IdProyecto, w.IdEstatusWorkItem, w.IdTipoWorkItem, w.IdAsignado, w.FechaCompromiso,
+                w.MinutosPresupuesto, w.IdRelease,
+            })
+            .ToListAsync(cancellationToken);
+
+        var tiempos = await contexto.TblRegistroTiempo.AsNoTracking()
+            .Where(t => t.Activo && ids.Contains(t.IdWorkItemNavigation.IdProyecto))
+            .GroupBy(t => t.IdWorkItemNavigation.IdProyecto)
+            .Select(g => new { IdProyecto = g.Key, Minutos = g.Sum(t => t.Minutos), Ultima = g.Max(t => t.Fecha) })
+            .ToDictionaryAsync(g => g.IdProyecto, cancellationToken);
+
+        var riesgos = await contexto.TblRiesgo.AsNoTracking()
+            .Where(r => r.Activo && ids.Contains(r.IdProyecto) && r.IdEstatusRiesgo != 4)
+            .GroupBy(r => r.IdProyecto)
+            .Select(g => new
+            {
+                IdProyecto = g.Key, Abiertos = g.Count(),
+                Materializados = g.Count(r => r.IdEstatusRiesgo == EstatusRiesgoMaterializado),
+            })
+            .ToDictionaryAsync(g => g.IdProyecto, cancellationToken);
+
+        var releases = await contexto.TblRelease.AsNoTracking()
+            .Where(r => r.Activo && ids.Contains(r.IdProyecto))
+            .Select(r => new { r.IdProyecto, r.Version, r.IdEstatusRelease, r.FechaLiberacion })
+            .ToListAsync(cancellationToken);
+
+        var resultado = proyectos.Select(p =>
+        {
+            var wi = items.Where(i => i.IdProyecto == p.IdProyecto).ToList();
+            var abiertos = wi.Where(i => i.IdEstatusWorkItem != EstatusWorkItem.Terminado).ToList();
+            var terminados = wi.Count - abiertos.Count;
+            tiempos.TryGetValue(p.IdProyecto, out var tiempo);
+            riesgos.TryGetValue(p.IdProyecto, out var riesgo);
+            var rel = releases.Where(r => r.IdProyecto == p.IdProyecto).ToList();
+            var ultimo = rel.Where(r => r.IdEstatusRelease == EstatusRelease.Liberado && r.FechaLiberacion != null)
+                .OrderByDescending(r => r.FechaLiberacion).FirstOrDefault();
+
+            var inicio = p.FechaInicioPlan is null ? (DateOnly?)null : DateOnly.FromDateTime(p.FechaInicioPlan.Value);
+            var fin = p.FechaFinPlan is null ? (DateOnly?)null : DateOnly.FromDateTime(p.FechaFinPlan.Value);
+            var minutosPresupuesto = wi.Sum(i => i.MinutosPresupuesto ?? 0);
+            var bugs = abiertos.Count(i => i.IdTipoWorkItem == TiposWorkItem.Bug || i.IdTipoWorkItem == TiposWorkItem.Correccion);
+            var ultimaActividad = tiempo?.Ultima;
+
+            var semaforo = SemaforoProyecto.Calcular(new DatosSemaforoProyecto(
+                p.EsMantenimiento, inicio, fin, wi.Count, terminados, minutosPresupuesto,
+                tiempo?.Minutos ?? 0, bugs, riesgo?.Abiertos ?? 0, riesgo?.Materializados ?? 0, ultimaActividad, hoy));
+
+            decimal? calendario = null;
+            if (!p.EsMantenimiento && inicio is not null && fin is not null && fin > inicio)
+            {
+                var duracion = fin.Value.DayNumber - inicio.Value.DayNumber;
+                calendario = Math.Round(Math.Clamp(hoy.DayNumber - inicio.Value.DayNumber, 0, duracion) * 100m / duracion, 1);
+            }
+
+            return new EstadoProyectoResponse
+            {
+                IdProyecto = p.IdProyecto, Clave = p.Clave, Nombre = p.Nombre, Programa = p.Programa,
+                Responsable = p.Responsable, Estatus = p.Estatus, EsMantenimiento = p.EsMantenimiento,
+                FechaInicioPlan = p.FechaInicioPlan, FechaFinPlan = p.FechaFinPlan,
+                DiasAtraso = !p.EsMantenimiento && fin is not null && hoy > fin && abiertos.Count > 0
+                    ? hoy.DayNumber - fin.Value.DayNumber : null,
+                WorkItemsTotales = wi.Count, WorkItemsTerminados = terminados, WorkItemsAbiertos = abiertos.Count,
+                AbiertosSinAsignar = abiertos.Count(i => i.IdAsignado == null),
+                AbiertosSinCompromiso = abiertos.Count(i => i.FechaCompromiso == null),
+                AbiertosVencidos = abiertos.Count(i => i.FechaCompromiso != null && i.FechaCompromiso < corte),
+                PorcentajeAvance = wi.Count == 0 ? 0 : Math.Round(terminados * 100m / wi.Count, 1),
+                PorcentajeCalendario = calendario,
+                MinutosPresupuesto = minutosPresupuesto, MinutosRegistrados = tiempo?.Minutos ?? 0,
+                BugsAbiertos = bugs, RiesgosAbiertos = riesgo?.Abiertos ?? 0,
+                RiesgosMaterializados = riesgo?.Materializados ?? 0,
+                UltimoRelease = ultimo?.Version, FechaUltimoRelease = ultimo?.FechaLiberacion,
+                ReleasesEnPreparacion = rel.Count(r => r.IdEstatusRelease == EstatusRelease.EnPreparacion),
+                TerminadosSinRelease = wi.Count(i => i.IdEstatusWorkItem == EstatusWorkItem.Terminado && i.IdRelease == null),
+                UltimaActividad = ultimaActividad?.ToDateTime(TimeOnly.MinValue),
+                Semaforo = (int)semaforo.Color, Motivos = semaforo.Motivos,
+            };
+        }).ToList();
+
+        var generales = resultado.Where(r => !r.EsMantenimiento).ToList();
+        return new EstadoProyectosReporteResponse
+        {
+            FechaCorte = corte,
+            Resumen = new EstadoProyectosResumenResponse
+            {
+                Total = generales.Count,
+                Verdes = generales.Count(r => r.Semaforo == (int)ColorSemaforo.Verde),
+                Ambares = generales.Count(r => r.Semaforo == (int)ColorSemaforo.Ambar),
+                Rojos = generales.Count(r => r.Semaforo == (int)ColorSemaforo.Rojo),
+                Grises = generales.Count(r => r.Semaforo == (int)ColorSemaforo.Gris),
+                SinActividad30Dias = generales.Count(r => r.UltimaActividad is null || r.UltimaActividad < corte.Date.AddDays(-30)),
+            },
+            Proyectos = generales,
+            Mantenimiento = resultado.Where(r => r.EsMantenimiento).ToList(),
         };
     }
 

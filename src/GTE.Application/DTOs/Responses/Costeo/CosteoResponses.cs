@@ -29,6 +29,39 @@ public class CostoUsuarioResponse
     public decimal Costo { get; set; }
 }
 
+/// <summary>Una fila de la consulta de costo: el valor de la dimension elegida y su costo.</summary>
+public class CostoConsultaFilaResponse
+{
+    /// <summary>Id de la dimension (proyecto, sprint, release o usuario); nulo en "Sin sprint" / "Sin release".</summary>
+    public int? Id { get; set; }
+
+    /// <summary>Folio del sprint o del release (solo en esas dos agrupaciones); nulo si no tiene.</summary>
+    public string? Folio { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+    public decimal Horas { get; set; }
+    public decimal Costo { get; set; }
+    public int Items { get; set; }
+    public decimal PorcentajeDelCosto { get; set; }
+
+    /// <summary>Minutos de usuarios sin nivel o nivel sin tarifa vigente (cuestan 0 en la vista).</summary>
+    public int MinutosSinTarifa { get; set; }
+}
+
+/// <summary>
+/// Costo del tiempo registrado (tblRegistroTiempo x tarifa vigente) en un rango de fechas,
+/// agrupado por proyecto, sprint, release o ingeniero. Es costo exacto, solo de lo registrado.
+/// </summary>
+public class CostoConsultaResponse
+{
+    public DateOnly Desde { get; set; }
+    public DateOnly Hasta { get; set; }
+    public string AgruparPor { get; set; } = string.Empty;
+    public decimal Horas { get; set; }
+    public decimal Costo { get; set; }
+    public int MinutosSinTarifa { get; set; }
+    public IReadOnlyList<CostoConsultaFilaResponse> Filas { get; set; } = [];
+}
+
 /// <summary>Reporte de costo real vs presupuesto de un proyecto en un anio.</summary>
 public class CostoProyectoResponse
 {
