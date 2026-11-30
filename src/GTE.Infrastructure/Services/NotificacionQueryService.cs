@@ -7,8 +7,8 @@ namespace GTE.Infrastructure.Services;
 
 public class NotificacionQueryService(FabricaContexto fabrica) : INotificacionQueryService
 {
-    public async Task<IReadOnlyList<NotificacionResponse>> ObtenerPorUsuarioAsync(
-        int idUsuario, bool soloNoLeidas, CancellationToken cancellationToken = default)
+    public async Task<NotificacionesPaginaResponse> ObtenerPorUsuarioAsync(
+        int idUsuario, bool soloNoLeidas, int pagina, int tamano, CancellationToken cancellationToken = default)
     {
         await using var contexto = fabrica.ConectarContexto<DbContextGTE>();
         var consulta = contexto.TblNotificacion.AsNoTracking().Where(n => n.IdUsuario == idUsuario);
@@ -17,8 +17,13 @@ public class NotificacionQueryService(FabricaContexto fabrica) : INotificacionQu
             consulta = consulta.Where(n => !n.Leida);
         }
 
-        return await consulta
+        var total = await consulta.CountAsync(cancellationToken);
+
+        var items = await consulta
             .OrderByDescending(n => n.FechaRegistro)
+            .ThenByDescending(n => n.IdNotificacion)
+            .Skip((pagina - 1) * tamano)
+            .Take(tamano)
             .Select(n => new NotificacionResponse
             {
                 IdNotificacion = n.IdNotificacion,
@@ -32,6 +37,8 @@ public class NotificacionQueryService(FabricaContexto fabrica) : INotificacionQu
                 FechaRegistro = n.FechaRegistro
             })
             .ToListAsync(cancellationToken);
+
+        return new NotificacionesPaginaResponse { Total = total, Pagina = pagina, Tamano = tamano, Items = items };
     }
 
     public async Task<NotificacionResponse?> ObtenerPorIdAsync(

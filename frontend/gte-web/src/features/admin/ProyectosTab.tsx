@@ -68,6 +68,7 @@ export function ProyectosTab() {
   const [fechaFinPlan, setFechaFinPlan] = useState("");
   const [esMantenimiento, setEsMantenimiento] = useState(false);
   const [administrado, setAdministrado] = useState(false);
+  const [fechaObligatoria, setFechaObligatoria] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: "success" | "error"; mensaje: string } | null>(null);
   const clienteQuery = useQueryClient();
 
@@ -81,6 +82,7 @@ export function ProyectosTab() {
   const [fechaFinPlanEditar, setFechaFinPlanEditar] = useState("");
   const [esMantenimientoEditar, setEsMantenimientoEditar] = useState(false);
   const [administradoEditar, setAdministradoEditar] = useState(false);
+  const [fechaObligatoriaEditar, setFechaObligatoriaEditar] = useState(false);
 
   const [busqueda, setBusqueda] = useState("");
   const puede = useSesion((estado) => estado.puede);
@@ -101,7 +103,7 @@ export function ProyectosTab() {
 
   const limpiar = () => {
     setClave(""); setNombre(""); setIdCategoria(""); setIdResponsable(""); setIdEquipo("");
-    setFechaInicioPlan(""); setFechaFinPlan(""); setEsMantenimiento(false); setAdministrado(false);
+    setFechaInicioPlan(""); setFechaFinPlan(""); setEsMantenimiento(false); setAdministrado(false); setFechaObligatoria(false);
   };
 
   const guardar = async () => {
@@ -117,6 +119,7 @@ export function ProyectosTab() {
         fechaFinPlan: fechaFinPlan || null,
         esMantenimiento,
         administrado,
+        fechaCompromisoObligatoria: fechaObligatoria,
       });
       avisar(mensaje);
       setModal(false);
@@ -138,6 +141,7 @@ export function ProyectosTab() {
     setFechaFinPlanEditar(p.fechaFinPlan?.slice(0, 10) ?? "");
     setEsMantenimientoEditar(p.esMantenimiento);
     setAdministradoEditar(p.administrado);
+    setFechaObligatoriaEditar(p.fechaCompromisoObligatoria);
   };
 
   const guardarEdicion = async () => {
@@ -151,6 +155,7 @@ export function ProyectosTab() {
         fechaFinPlan: fechaFinPlanEditar || null,
         esMantenimiento: esMantenimientoEditar,
         administrado: administradoEditar,
+        fechaCompromisoObligatoria: fechaObligatoriaEditar,
       });
       avisar(mensaje);
       setProyectoEditar(null);
@@ -211,6 +216,7 @@ export function ProyectosTab() {
                   {p.nombre}
                   {p.esMantenimiento && <Chip size="small" label="Mantenimiento" sx={{ ml: 1, height: 18 }} />}
                   {p.administrado && <Chip size="small" color="primary" label="Administrado" sx={{ ml: 1, height: 18 }} />}
+                  {p.fechaCompromisoObligatoria && <Chip size="small" label="Fecha obligatoria" sx={{ ml: 1, height: 18 }} />}
                 </TableCell>
                 <TableCell>{p.categoriaProyecto}</TableCell>
                 <TableCell><Chip size="small" label={p.estatus} /></TableCell>
@@ -272,6 +278,9 @@ export function ProyectosTab() {
           <FormControlLabel
             control={<Checkbox checked={administrado} onChange={(e) => setAdministrado(e.target.checked)} />}
             label="Proyecto administrado (solo con acceso especial crea o elimina tareas)" />
+          <FormControlLabel
+            control={<Checkbox checked={fechaObligatoria} onChange={(e) => setFechaObligatoria(e.target.checked)} />}
+            label="Fecha compromiso obligatoria al crear tareas" />
         </DialogContent>
         <DialogActions>
           <Button color="error" onClick={() => setModal(false)}>Cancelar</Button>
@@ -328,6 +337,9 @@ export function ProyectosTab() {
               <FormControlLabel
                 control={<Checkbox checked={administradoEditar} onChange={(e) => setAdministradoEditar(e.target.checked)} />}
                 label="Proyecto administrado (solo con acceso especial crea o elimina tareas)" />
+              <FormControlLabel
+                control={<Checkbox checked={fechaObligatoriaEditar} onChange={(e) => setFechaObligatoriaEditar(e.target.checked)} />}
+                label="Fecha compromiso obligatoria al crear tareas" />
             </DialogContent>
             <DialogActions>
               <Button color="error" onClick={() => setProyectoEditar(null)}>Cancelar</Button>

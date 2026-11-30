@@ -103,6 +103,24 @@ public class WorkItemRepository(FabricaContexto fabrica, AuditContext auditoria)
             ).FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<int>> ObtenerUsuariosConPermisoAsync(
+        string clavePermiso, int idProyecto, CancellationToken cancellationToken = default)
+    {
+        await using var contexto = Fabrica.ConectarContexto<DbContextGTE>();
+
+        return await (
+            from u in contexto.TblUsuario.AsNoTracking()
+            join ur in contexto.TblUsuarioRol.AsNoTracking() on u.IdUsuario equals ur.IdUsuario
+            join r in contexto.TblRol.AsNoTracking() on ur.IdRol equals r.IdRol
+            join rp in contexto.TblRolPermiso.AsNoTracking() on r.IdRol equals rp.IdRol
+            join p in contexto.TblPermiso.AsNoTracking() on rp.IdPermiso equals p.IdPermiso
+            where u.Activo && ur.Activo && r.Activo && p.Activo
+                  && p.Clave == clavePermiso
+                  && (ur.IdProyecto == null || ur.IdProyecto == idProyecto)
+            select u.IdUsuario
+            ).Distinct().ToListAsync(cancellationToken);
+    }
+
     public async Task<ReleaseCongelado?> ObtenerReleaseCongeladoAsync(
         int idWorkItem, CancellationToken cancellationToken = default)
     {
@@ -125,7 +143,8 @@ public class WorkItemRepository(FabricaContexto fabrica, AuditContext auditoria)
         return await contexto.TblProyecto.AsNoTracking()
             .Where(p => p.IdProyecto == idProyecto)
             .Select(p => new ProyectoResumen(
-                p.IdProyecto, p.Clave, p.EsMantenimiento, p.Activo, p.IdEstatusProyecto, p.Administrado))
+                p.IdProyecto, p.Clave, p.EsMantenimiento, p.Activo, p.IdEstatusProyecto, p.Administrado,
+                p.FechaCompromisoObligatoria))
             .FirstOrDefaultAsync(cancellationToken);
     }
 

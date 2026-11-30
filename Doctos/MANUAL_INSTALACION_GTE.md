@@ -176,6 +176,22 @@ que quedo corriendo tambien se puede a mano:
 sc query GTE
 ```
 
+## 4.1 Publicar tambien por IIS (opcional): sindet.mx/GTE
+
+La SPA se construye con ruta base `/GTE/` y la API usa `UsePathBase("/GTE")`, asi que el
+mismo servicio responde en `http://SERVIDOR:5090/GTE/` y detras de IIS. IIS NO hospeda GTE:
+solo reenvia al servicio (que debe estar corriendo).
+
+1. Instalar en el servidor **URL Rewrite** y **Application Request Routing (ARR)**; en el nodo
+   del servidor de IIS Manager, ARR Cache > Server Proxy Settings > **Enable proxy**. Activar
+   tambien **WebSocket Protocol** (SignalR).
+2. Crear la aplicacion `GTE` dentro del sitio (ruta fisica `C:\inetpub\wwwroot\GTE`) y dejar en
+   esa carpeta SOLO el archivo `Doctos\IIS\web.config` de este repo. No copiar ahi `wwwroot` ni
+   el publish de la API: quien sirve la SPA es el servicio.
+3. Entrar a `https://DOMINIO/GTE/`. Abrir `http://SERVIDOR:5090/` redirige a `/GTE/`.
+
+Los despliegues siguen siendo solo `publicar.bat` hacia la carpeta del servicio.
+
 ## 5. Paso 4: firewall y verificacion
 
 1. Si el servidor tiene firewall de Windows activo, abrir el puerto configurado (5090 por

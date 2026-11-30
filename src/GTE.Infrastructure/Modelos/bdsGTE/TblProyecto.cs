@@ -35,6 +35,8 @@ public partial class TblProyecto
 
     public bool Administrado { get; set; }
 
+    public bool FechaCompromisoObligatoria { get; set; }
+
     public DateTime FechaRegistro { get; set; }
 
     public string UsuarioRegistro { get; set; } = null!;

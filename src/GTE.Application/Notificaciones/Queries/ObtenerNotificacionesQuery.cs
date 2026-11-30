@@ -5,19 +5,26 @@ using MediatR;
 
 namespace GTE.Application.Notificaciones.Queries;
 
-public record ObtenerNotificacionesQuery(bool SoloNoLeidas) : IRequest<IReadOnlyList<NotificacionResponse>>;
+public record ObtenerNotificacionesQuery(bool SoloNoLeidas, int Pagina = 1, int Tamano = 5)
+    : IRequest<NotificacionesPaginaResponse>;
 
 public class ObtenerNotificacionesHandler(
     INotificacionQueryService consultas,
     IProveedorUsuarioActual proveedorUsuario)
-    : IRequestHandler<ObtenerNotificacionesQuery, IReadOnlyList<NotificacionResponse>>
+    : IRequestHandler<ObtenerNotificacionesQuery, NotificacionesPaginaResponse>
 {
-    public async Task<IReadOnlyList<NotificacionResponse>> Handle(
+    /// <summary>Tope por pagina: ninguna llamada puede traer la bandeja completa de golpe.</summary>
+    private const int TamanoMaximo = 100;
+
+    public async Task<NotificacionesPaginaResponse> Handle(
         ObtenerNotificacionesQuery query, CancellationToken cancellationToken)
     {
         var usuario = await proveedorUsuario.ObtenerAsync(cancellationToken)
             ?? throw new ForbiddenException("La identidad actual no esta registrada como usuario de GTE.");
 
-        return await consultas.ObtenerPorUsuarioAsync(usuario.IdUsuario, query.SoloNoLeidas, cancellationToken);
+        var pagina = Math.Max(1, query.Pagina);
+        var tamano = Math.Clamp(query.Tamano, 1, TamanoMaximo);
+        return await consultas.ObtenerPorUsuarioAsync(
+            usuario.IdUsuario, query.SoloNoLeidas, pagina, tamano, cancellationToken);
     }
 }

@@ -59,7 +59,7 @@ export interface CatalogosBandeja {
   prioridades: CatalogoItem[];
   proyectos: {
     id: number; clave: string; nombre: string; idCategoriaProyecto: number;
-    categoriaProyecto: string; idEquipo: number | null;
+    categoriaProyecto: string; idEquipo: number | null; fechaCompromisoObligatoria: boolean;
   }[];
   usuarios: CatalogoItem[];
   tiposSolicitud: CatalogoItem[];
@@ -322,6 +322,8 @@ export interface MiDia {
   vencidas: MiDiaItem[];
   paraHoy: MiDiaItem[];
   proximas: MiDiaItem[];
+  /** Pendientes sin fecha compromiso. */
+  sinFecha: MiDiaItem[];
   minutosHoy: number;
   totalAbiertos: number;
   ticketsAsignados: Ticket[];

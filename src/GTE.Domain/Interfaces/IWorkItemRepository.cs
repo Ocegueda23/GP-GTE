@@ -18,6 +18,13 @@ public interface IWorkItemRepository
 
     Task<UsuarioResumen?> ObtenerUsuarioAsync(int idUsuario, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Ids de los usuarios activos que tienen el permiso en el proyecto, con el mismo criterio
+    /// que IVerificadorPermisos: rol global (sin proyecto) o acotado a ese proyecto.
+    /// </summary>
+    Task<IReadOnlyList<int>> ObtenerUsuariosConPermisoAsync(
+        string clavePermiso, int idProyecto, CancellationToken cancellationToken = default);
+
     /// <summary>RN-GTE-015: minutos y puntos de presupuesto segun matriz complejidad x nivel (null si no hay fila).</summary>
     Task<PresupuestoMatriz?> ObtenerPresupuestoMatrizAsync(int idComplejidad, int idNivel, CancellationToken cancellationToken = default);
 

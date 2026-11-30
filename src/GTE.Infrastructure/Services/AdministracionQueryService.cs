@@ -64,7 +64,8 @@ public class AdministracionQueryService(FabricaContexto fabrica) : IAdministraci
                    FechaInicioReal = p.FechaInicioReal,
                    FechaFinReal = p.FechaFinReal,
                    EsMantenimiento = p.EsMantenimiento,
-                   Administrado = p.Administrado
+                   Administrado = p.Administrado,
+                   FechaCompromisoObligatoria = p.FechaCompromisoObligatoria
                };
     }
 

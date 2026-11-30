@@ -313,9 +313,16 @@ export function MiDiaPage() {
           vacio="Nada vencido. Bien ahi." />
         <ListaItems titulo="Para hoy" items={datos.paraHoy} alIniciar={iniciar}
           vacio="Nada vence hoy." />
-        <ListaItems titulo="Proximos 7 dias" items={datos.proximas} alIniciar={iniciar}
+        <ListaItems titulo="Proximos" items={datos.proximas} alIniciar={iniciar}
           vacio="Sin pendientes proximos." />
       </Stack>
+
+      {datos.sinFecha.length > 0 && (
+        <Stack direction={{ xs: "column", lg: "row" }} spacing={2} sx={{ mt: 2 }}>
+          <ListaItems titulo="Sin fecha compromiso" items={datos.sinFecha} alIniciar={iniciar}
+            vacio="" />
+        </Stack>
+      )}
 
       {datos.triagePendientes > 0 && (
         <Alert severity="info" sx={{ mt: 2 }}

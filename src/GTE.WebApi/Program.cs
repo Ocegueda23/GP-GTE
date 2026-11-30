@@ -257,6 +257,39 @@ if (!hangfireDeshabilitado)
 
 var app = builder.Build();
 
+// Ruta base de la SPA (frontend/gte-web/vite.config.ts: base "/GTE/"). IIS publica GTE en
+// sindet.mx/GTE y reenvia a este proceso conservando el prefijo; UsePathBase lo quita para que
+// el resto del pipeline (controladores, hubs, archivos estaticos) no lo vea. Las peticiones SIN
+// prefijo (clientes que llaman a /api/v1/... directo en el 5090) pasan igual que siempre.
+const string RutaBaseSpa = "/GTE";
+app.UsePathBase(RutaBaseSpa);
+// UseRouting explicito y DESPUES de UsePathBase: si no se llama, WebApplication lo inserta al
+// principio del pipeline, el enrutador ve la ruta con /GTE y ningun controlador coincide (la
+// peticion cae al fallback de la SPA y /GTE/api/... devuelve index.html).
+app.UseRouting();
+
+// Quien abre la SPA sin el prefijo (http://servidor:5090/ o un favorito viejo de una ruta de
+// la SPA) se lleva a la misma ruta bajo /GTE: el router del cliente solo conoce esa base.
+app.Use(async (contexto, siguiente) =>
+{
+    var peticion = contexto.Request;
+    var ruta = peticion.Path.Value ?? "/";
+    var esNavegacion = (HttpMethods.IsGet(peticion.Method) || HttpMethods.IsHead(peticion.Method))
+        && !peticion.PathBase.HasValue
+        && peticion.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase)
+        && !Path.HasExtension(ruta)
+        && !ruta.StartsWith("/api/", StringComparison.OrdinalIgnoreCase)
+        && !ruta.StartsWith("/hubs/", StringComparison.OrdinalIgnoreCase)
+        && !ruta.StartsWith("/swagger", StringComparison.OrdinalIgnoreCase)
+        && !ruta.Equals("/health", StringComparison.OrdinalIgnoreCase);
+    if (esNavegacion)
+    {
+        contexto.Response.Redirect($"{RutaBaseSpa}{ruta}{peticion.QueryString}");
+        return;
+    }
+    await siguiente();
+});
+
 if (!hangfireDeshabilitado)
 {
     // Snapshot nocturno de KPIs personalizados (Dashboard Ejecutivo P18): 01:00 hora del servidor.

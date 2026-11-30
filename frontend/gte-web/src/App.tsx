@@ -21,6 +21,7 @@ import { PanelNotasVersion } from "./features/notasVersion/PanelNotasVersion";
 import { BandejaPage } from "./features/trabajo/BandejaPage";
 import { DetallePage } from "./features/workitem/DetallePage";
 import { MiDiaPage } from "./features/midia/MiDiaPage";
+import { NotificacionesPage } from "./features/notificaciones/NotificacionesPage";
 import { PortalPage } from "./features/solicitudes/PortalPage";
 import { TriagePage } from "./features/triage/TriagePage";
 import { AusenciasPage } from "./features/ausencias/AusenciasPage";
@@ -410,7 +411,8 @@ function CampanaNotificaciones() {
     }
   };
 
-  const pendientes = notificaciones.data ?? [];
+  const pendientes = notificaciones.data?.items ?? [];
+  const totalPendientes = notificaciones.data?.total ?? 0;
 
   return (
     <>
@@ -424,7 +426,7 @@ function CampanaNotificaciones() {
           }
         }}
       >
-        <Badge badgeContent={pendientes.length} color="error">
+        <Badge badgeContent={totalPendientes} max={99} color="error">
           <NotificationsIcon />
         </Badge>
       </IconButton>
@@ -446,12 +448,23 @@ function CampanaNotificaciones() {
             <ListItemText primary={notificacion.titulo} secondary={notificacion.mensaje} />
           </MenuItem>
         ))}
-        {pendientes.length > 0 && [
-          <Divider key="divisor" />,
+        <Divider key="divisor" />
+        <MenuItem
+          key="ver-todas"
+          onClick={() => {
+            setAnclaNotificaciones(null);
+            navegar("/notificaciones");
+          }}
+        >
+          {totalPendientes > pendientes.length
+            ? `Ver todas (${totalPendientes} pendientes)`
+            : "Ver todas las notificaciones"}
+        </MenuItem>
+        {pendientes.length > 0 && (
           <MenuItem key="marcar-todas" onClick={() => void marcarTodas()}>
             Marcar todas como leidas
-          </MenuItem>,
-        ]}
+          </MenuItem>
+        )}
       </Menu>
     </>
   );
@@ -579,7 +592,7 @@ function BarraSuperior({ alAbrirMenu, modo, alternarModo }: {
 
   const salirDeSuplantacion = async () => {
     await terminarSuplantacion();
-    window.location.href = "/";
+    window.location.href = import.meta.env.BASE_URL;
   };
 
   return (
@@ -692,6 +705,7 @@ function AplicacionAutenticada({ modo, alternarModo }: { modo: PaletteMode; alte
               <Routes>
                 <Route path="/" element={<Navigate to="/mi-dia" replace />} />
                 <Route path="/mi-dia" element={<MiDiaPage />} />
+                <Route path="/notificaciones" element={<NotificacionesPage />} />
                 <Route path="/trabajo" element={<BandejaPage />} />
                 <Route path="/wi/:folio" element={<DetallePage />} />
                 <Route path="/tablero" element={<TableroPage />} />
@@ -745,7 +759,7 @@ export default function App() {
   return (
     <ThemeProvider theme={tema}>
       <CssBaseline />
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <Routes>
           {/*
             Base de conocimiento PUBLICA: fuera de GuardiaSesion a proposito (son las

@@ -121,7 +121,7 @@ public class AuthController(
         // El Path debe calzar con el de EstablecerCookieRefresh: un Delete con Path
         // distinto (el default es "/") no sobrescribe la cookie real y el navegador
         // la sigue mandando aunque ya este revocada en bdsGTE.
-        Response.Cookies.Delete(CookieRefresh, new CookieOptions { Path = "/api/v1/auth" });
+        Response.Cookies.Delete(CookieRefresh, new CookieOptions { Path = RutaCookieRefresh });
         return Ok(ApiResponse<object>.Exito(new { }, "Sesion cerrada."));
     }
 
@@ -229,7 +229,13 @@ public class AuthController(
             Secure = Request.IsHttps,
             SameSite = SameSiteMode.Lax,
             Expires = expira,
-            Path = "/api/v1/auth"
+            Path = RutaCookieRefresh
         });
     }
+
+    /// <summary>
+    /// Ruta de la cookie de refresh. Incluye la ruta base (/GTE) cuando la peticion llego con ella
+    /// (IIS), porque el navegador compara la cookie contra la URL completa que ve el cliente.
+    /// </summary>
+    private string RutaCookieRefresh => $"{Request.PathBase}/api/v1/auth";
 }

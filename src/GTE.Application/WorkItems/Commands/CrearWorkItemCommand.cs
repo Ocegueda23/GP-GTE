@@ -83,6 +83,13 @@ public class CrearWorkItemHandler(
             }
         }
 
+        // Bandera del proyecto: la fecha compromiso es obligatoria desde el alta del item
+        // (tblProyecto.FechaCompromisoObligatoria). En el resto de proyectos sigue opcional.
+        if (proyecto.FechaCompromisoObligatoria && !datos.FechaCompromiso.HasValue)
+        {
+            throw new BusinessException("Este proyecto exige fecha compromiso desde que se crea el elemento.");
+        }
+
         // RN-GTE-011: compromiso en el pasado solo con permiso
         if (datos.FechaCompromiso.HasValue && datos.FechaCompromiso.Value.Date < DateTime.Today
             && !await permisos.TienePermisoAsync(PermisosWorkItem.ModificarCompromiso, datos.IdProyecto, cancellationToken))
