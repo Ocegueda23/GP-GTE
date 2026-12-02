@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
@@ -17,6 +17,26 @@ import {
 import { obtenerCatalogosBandeja } from "../../shared/api/workitems";
 import { formatearFecha } from "./formato";
 
+/** Valor especial del combo de estatus: todo lo que no esta Liberado ni Cancelado. */
+const PENDIENTES = -1;
+const CLAVE_FILTROS = "gte.releases.filtros";
+
+function leerFiltros(): {
+  busqueda: string; proyecto: number | ""; estatus: number | ""; lider: number | "";
+} {
+  try {
+    const crudo = sessionStorage.getItem(CLAVE_FILTROS);
+    if (crudo) {
+      const f = JSON.parse(crudo);
+      return {
+        busqueda: typeof f.busqueda === "string" ? f.busqueda : "",
+        proyecto: f.proyecto ?? "", estatus: f.estatus ?? PENDIENTES, lider: f.lider ?? "",
+      };
+    }
+  } catch { /* se usan los valores por default */ }
+  return { busqueda: "", proyecto: "", estatus: PENDIENTES, lider: "" };
+}
+
 /**
  * P13 - Bandeja de releases: listado con filtros por proyecto, estatus y lider asignado.
  * El detalle vive en su propia ruta (/releases/:id, DetalleReleasePage), igual que la
@@ -30,10 +50,20 @@ export function ReleasesPage() {
   const [idProyectoNuevo, setIdProyectoNuevo] = useState<number | "">("");
   const [version, setVersion] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [busqueda, setBusqueda] = useState("");
-  const [filtroProyecto, setFiltroProyecto] = useState<number | "">("");
-  const [filtroEstatus, setFiltroEstatus] = useState<number | "">("");
-  const [filtroLider, setFiltroLider] = useState<number | "">("");
+  // Los filtros sobreviven a abrir un release y volver (sessionStorage): sin esto cada
+  // regreso desde el detalle reiniciaba la bandeja.
+  const guardados = leerFiltros();
+  const [busqueda, setBusqueda] = useState(guardados.busqueda);
+  const [filtroProyecto, setFiltroProyecto] = useState<number | "">(guardados.proyecto);
+  const [filtroEstatus, setFiltroEstatus] = useState<number | "">(guardados.estatus);
+  const [filtroLider, setFiltroLider] = useState<number | "">(guardados.lider);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(CLAVE_FILTROS, JSON.stringify({
+        busqueda, proyecto: filtroProyecto, estatus: filtroEstatus, lider: filtroLider,
+      }));
+    } catch { /* sin almacenamiento: la bandeja funciona igual */ }
+  }, [busqueda, filtroProyecto, filtroEstatus, filtroLider]);
   const clienteQuery = useQueryClient();
   const navegar = useNavigate();
 
@@ -51,13 +81,17 @@ export function ReleasesPage() {
     queryKey: ["releases", filtroProyecto, filtroEstatus, filtroLider],
     queryFn: () => obtenerReleases({
       idProyecto: filtroProyecto === "" ? undefined : filtroProyecto,
-      idEstatus: filtroEstatus === "" ? undefined : filtroEstatus,
+      idEstatus: filtroEstatus === "" || filtroEstatus === PENDIENTES
+        ? undefined : filtroEstatus,
       idLiderAsignado: filtroLider === "" ? undefined : filtroLider,
+      // Sin estatus ("Todos") se piden tambien los cancelados; "Pendientes" se recorta abajo
+      soloAbiertos: filtroEstatus === "" ? false : undefined,
     }),
   });
 
   // La busqueda libre si es local: acota lo ya traido por folio, proyecto o version.
   const releasesFiltrados = (releases.data ?? []).filter((rel) => {
+    if (filtroEstatus === PENDIENTES && (rel.idEstatus === 4 || rel.idEstatus === 6)) return false;
     const texto = busqueda.trim().toLowerCase();
     if (!texto) return true;
     return rel.claveProyecto.toLowerCase().includes(texto)
@@ -122,9 +156,12 @@ export function ReleasesPage() {
             label="Estatus"
             value={filtroEstatus}
             onChange={(v) => setFiltroEstatus(v === "" ? "" : Number(v))}
-            opciones={(catalogosEntregas.data?.estatusRelease ?? []).map((e) => ({
-              valor: e.id, etiqueta: e.nombre,
-            }))}
+            opciones={[
+              { valor: PENDIENTES, etiqueta: "Pendientes" },
+              ...(catalogosEntregas.data?.estatusRelease ?? []).map((e) => ({
+                valor: e.id, etiqueta: e.nombre,
+              })),
+            ]}
             sx={{ minWidth: 170 }}
           />
           <ComboBuscable

@@ -140,10 +140,13 @@ export interface FiltrosReleases {
   idProyecto?: number;
   idEstatus?: number;
   idLiderAsignado?: number;
+  /** Falso trae tambien los cancelados (el backend los oculta por default). */
+  soloAbiertos?: boolean;
 }
 
 export async function obtenerReleases(filtros: FiltrosReleases = {}) {
   const params = new URLSearchParams();
+  if (filtros.soloAbiertos === false) params.set("soloAbiertos", "false");
   if (filtros.idProyecto) params.set("idProyecto", String(filtros.idProyecto));
   if (filtros.idEstatus) params.set("idEstatus", String(filtros.idEstatus));
   if (filtros.idLiderAsignado) params.set("idLiderAsignado", String(filtros.idLiderAsignado));
