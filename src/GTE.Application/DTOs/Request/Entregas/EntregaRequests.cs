@@ -109,3 +109,27 @@ public class DespliegueRegistrarRequest
     /// </summary>
     public DateTime? FechaDespliegue { get; set; }
 }
+
+/// <summary>Administracion de release (REL.Administrador): version y/o estatus forzados.</summary>
+public class AdministrarReleaseRequest
+{
+    public string? Version { get; set; }
+    public int? IdEstatus { get; set; }
+    public string Motivo { get; set; } = string.Empty;
+}
+
+/// <summary>Correccion de un despliegue ya registrado (REL.Administrador).</summary>
+public class CorregirDespliegueRequest
+{
+    public int IdAmbiente { get; set; }
+    public DateTime FechaDespliegue { get; set; }
+    public string? Bitacora { get; set; }
+    public bool EsRollback { get; set; }
+    public bool Exitoso { get; set; } = true;
+    public string Motivo { get; set; } = string.Empty;
+}
+
+public class MotivoRequest
+{
+    public string Motivo { get; set; } = string.Empty;
+}

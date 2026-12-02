@@ -27,6 +27,7 @@ import type { Artefacto, Respaldo } from "../../shared/api/entregas";
 import { obtenerCatalogosBandeja, invalidarVistasDeTrabajo } from "../../shared/api/workitems";
 import { useSesion } from "../../shared/api/sesion";
 import { formatearFecha } from "./formato";
+import { ModalAdministrarRelease } from "./ModalAdministrarRelease";
 
 /** Estatus En Preparacion: el unico en el que la entrega se puede seguir armando. */
 const EN_PREPARACION = 1;
@@ -84,6 +85,7 @@ export function DetalleReleasePage() {
   const [modalRechazo, setModalRechazo] = useState<number | null>(null);
   const [modalReabrir, setModalReabrir] = useState(false);
   const [motivoReabrir, setMotivoReabrir] = useState("");
+  const [modalAdmin, setModalAdmin] = useState(false);
   const [modalAutorizar, setModalAutorizar] = useState(false);
   const [motivoAutorizar, setMotivoAutorizar] = useState("");
   const [seleccionados, setSeleccionados] = useState<number[]>([]);
@@ -338,6 +340,12 @@ export function DetalleReleasePage() {
                   Solicitar aprobacion
                 </Button>
               </>
+            )}
+            {puede("REL.Administrador") && (
+              <Button size="small" color="error" variant="outlined"
+                onClick={() => setModalAdmin(true)}>
+                Administrar
+              </Button>
             )}
             {/* Paso de autorizacion: acceso propio (REL.Autorizar), no el de firmar.
                 Da por cubiertas las firmas que sigan pendientes. */}
@@ -912,6 +920,19 @@ export function DetalleReleasePage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {puede("REL.Administrador") && (
+        <ModalAdministrarRelease
+          abierto={modalAdmin}
+          onClose={() => setModalAdmin(false)}
+          release={r}
+          usuarios={catalogos.data?.usuarios ?? []}
+          estatus={catalogosEntregas.data?.estatusRelease ?? []}
+          ambientes={matriz.data ?? []}
+          manejar={manejar}
+          onEliminado={() => { setModalAdmin(false); void refrescar(); navegar("/releases"); }}
+        />
+      )}
 
       <Dialog open={modalDespliegue} onClose={() => setModalDespliegue(false)} fullWidth maxWidth="xs">
         <DialogTitle>Registrar despliegue</DialogTitle>

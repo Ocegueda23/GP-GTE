@@ -331,3 +331,31 @@ export async function obtenerCandidatosContenido(idRelease: number, idProyecto?:
   if (idProyecto !== undefined) params.set("idProyecto", String(idProyecto));
   return obtener<CandidatoContenido[]>(`/api/v1/releases/${idRelease}/candidatos`, params);
 }
+
+/* ---------- Administracion (REL.Administrador) ---------- */
+
+export async function administrarRelease(
+  idRelease: number, datos: { version?: string; idEstatus?: number; motivo: string },
+) {
+  return enviar<ReleaseDetalle>("put", `/api/v1/releases/${idRelease}/admin`, datos);
+}
+
+export async function corregirDespliegue(
+  idRelease: number, idDespliegue: number, datos: {
+    idAmbiente: number; fechaDespliegue: string; bitacora: string | null;
+    esRollback: boolean; exitoso: boolean; motivo: string;
+  },
+) {
+  return enviar<ReleaseDetalle>(
+    "put", `/api/v1/releases/${idRelease}/despliegues/${idDespliegue}`, datos);
+}
+
+export async function eliminarDespliegue(idRelease: number, idDespliegue: number, motivo: string) {
+  return enviar<ReleaseDetalle>(
+    "post", `/api/v1/releases/${idRelease}/despliegues/${idDespliegue}/baja`, { motivo });
+}
+
+/** Borra de la base un release En Preparacion. */
+export async function eliminarRelease(idRelease: number) {
+  return enviar<object>("delete", `/api/v1/releases/${idRelease}`);
+}

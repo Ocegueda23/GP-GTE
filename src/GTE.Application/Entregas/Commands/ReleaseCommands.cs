@@ -454,7 +454,10 @@ public class AsignarLiderHandler(
 
         await permisos.ExigirPermisoAsync(PermisosEntregas.Crear, release.IdProyecto, cancellationToken);
 
-        if (release.IdEstatus is EstatusRelease.Liberado or EstatusRelease.Cancelado)
+        // El administrador de releases corrige el lider aun en estatus terminales
+        if (release.IdEstatus is EstatusRelease.Liberado or EstatusRelease.Cancelado
+            && !await permisos.TienePermisoAsync(
+                PermisosEntregas.Administrador, release.IdProyecto, cancellationToken))
         {
             throw new BusinessException(
                 "El lider no se puede cambiar en un release ya liberado o cancelado.");
