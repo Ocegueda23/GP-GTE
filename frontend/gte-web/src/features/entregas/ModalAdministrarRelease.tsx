@@ -50,8 +50,9 @@ export function ModalAdministrarRelease({
     }
   }, [abierto, r.version, r.idEstatus, r.idLiderAsignado]);
 
-  const ambientesProyecto = ambientes.filter(
-    (a) => a.claveProyecto === null || a.claveProyecto === r.claveProyecto);
+  // Todos los ambientes, como en Registrar despliegue: claveProyecto de la matriz es el
+  // proyecto del ultimo despliegue, no el dueno del ambiente, y filtrar por el vaciaba la lista.
+  const ambientesProyecto = ambientes;
   const motivoOk = motivo.trim().length > 0;
   const hayCambios = version.trim() !== r.version || idEstatus !== r.idEstatus;
   const cambioLider = (idLider === "" ? null : idLider) !== r.idLiderAsignado;
