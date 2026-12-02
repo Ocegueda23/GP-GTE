@@ -214,7 +214,7 @@ export function MiDiaPage() {
 
   return (
     <Box sx={{ p: 2 }}>
-      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "baseline", mb: 2 }}>
+      <Stack direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { sm: "baseline" }, gap: { xs: 0.5, sm: 2 }, mb: 2 }}>
         <Typography variant="h5" sx={{ fontWeight: 700 }}>
           Hola {datos.usuario.split(" ")[0]}
         </Typography>
@@ -245,7 +245,7 @@ export function MiDiaPage() {
                 {" - invertido "}{formatearMinutos(datos.enProceso.minutosInvertidos)}
               </Typography>
             </Box>
-            <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
               <Button size="small" variant="outlined" onClick={() => setModalTiempo(datos.enProceso)}>
                 Registrar tiempo
               </Button>
@@ -313,9 +313,16 @@ export function MiDiaPage() {
           vacio="Nada vencido. Bien ahi." />
         <ListaItems titulo="Para hoy" items={datos.paraHoy} alIniciar={iniciar}
           vacio="Nada vence hoy." />
-        <ListaItems titulo="Proximos 7 dias" items={datos.proximas} alIniciar={iniciar}
+        <ListaItems titulo="Proximos" items={datos.proximas} alIniciar={iniciar}
           vacio="Sin pendientes proximos." />
       </Stack>
+
+      {datos.sinFecha.length > 0 && (
+        <Stack direction={{ xs: "column", lg: "row" }} spacing={2} sx={{ mt: 2 }}>
+          <ListaItems titulo="Sin fecha compromiso" items={datos.sinFecha} alIniciar={iniciar}
+            vacio="" />
+        </Stack>
+      )}
 
       {datos.triagePendientes > 0 && (
         <Alert severity="info" sx={{ mt: 2 }}

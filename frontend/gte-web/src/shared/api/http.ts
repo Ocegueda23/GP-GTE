@@ -54,7 +54,7 @@ const RUTAS_SIN_REINTENTO = [
  * (`C:\Servicios\GTE`, ambiente Production). Se puede apuntar a otro con VITE_API_URL
  * si alguien levanta una instancia aparte para depurar.
  */
-export const URL_BASE_API = import.meta.env.VITE_API_URL ?? "http://localhost:5090";
+export const URL_BASE_API = import.meta.env.VITE_API_URL || import.meta.env.BASE_URL.replace(/\/$/, "");
 
 export const http = axios.create({
   baseURL: URL_BASE_API,

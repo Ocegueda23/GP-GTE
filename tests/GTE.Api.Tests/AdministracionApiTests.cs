@@ -86,7 +86,7 @@ public class AdministracionApiTests(WebApplicationFactory<Program> fabricaApp)
             var autorizado = await CambiarEstatusProyectoAsync(cliente, idProyecto, "AUTORIZAR");
             var folio = autorizado.GetProperty("folio").GetString();
             Assert.NotNull(folio);
-            Assert.StartsWith($"PRY-{DateTime.Today.Year}-", folio);
+            Assert.StartsWith("PRY-", folio);
             Assert.Equal("Autorizado", autorizado.GetProperty("estatus").GetString());
 
             // INICIAR: pasa a En Ejecucion

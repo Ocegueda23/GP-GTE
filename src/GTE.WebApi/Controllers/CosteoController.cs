@@ -81,6 +81,22 @@ public class CosteoController(IMediator mediator) : ControllerBase
 
     /* ---------- Reporte de costo real ---------- */
 
+    /// <summary>
+    /// Costo del tiempo registrado en un rango de fechas, agrupado por proyecto, sprint, release
+    /// o ingeniero (agruparPor), con filtros opcionales por cualquiera de las cuatro dimensiones.
+    /// </summary>
+    [HttpGet("consulta")]
+    public async Task<ActionResult<ApiResponse<CostoConsultaResponse>>> ObtenerCostoConsulta(
+        [FromQuery] string agruparPor, [FromQuery] DateOnly desde, [FromQuery] DateOnly hasta,
+        [FromQuery] int? idProyecto, [FromQuery] int? idSprint, [FromQuery] int? idRelease,
+        [FromQuery] int? idUsuario, CancellationToken cancellationToken)
+    {
+        var resultado = await mediator.Send(
+            new ObtenerCostoConsultaQuery(agruparPor, desde, hasta, idProyecto, idSprint, idRelease, idUsuario),
+            cancellationToken);
+        return Ok(ApiResponse<CostoConsultaResponse>.Exito(resultado));
+    }
+
     [HttpGet("proyectos/{id:int}")]
     public async Task<ActionResult<ApiResponse<CostoProyectoResponse>>> ObtenerCostoProyecto(
         int id, [FromQuery] int anio, CancellationToken cancellationToken)

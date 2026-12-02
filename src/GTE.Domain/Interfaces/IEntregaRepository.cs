@@ -25,6 +25,22 @@ public interface IEntregaRepository
     Task AsignarLiderAsync(
         int idRelease, int? idLiderAsignado, CancellationToken cancellationToken = default);
 
+    /// <summary>Administracion: fija version y/o estatus sin pasar por el motor (queda en bitacora).</summary>
+    Task AdministrarReleaseAsync(
+        int idRelease, string? version, int? idEstatus, string motivo,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Administracion: corrige ambiente, fecha, bitacora y resultado de un despliegue.</summary>
+    Task<bool> CorregirDespliegueAsync(
+        int idRelease, int idDespliegue, int idAmbiente, DateTime fecha, string? bitacora,
+        bool esRollback, bool exitoso, string motivo, CancellationToken cancellationToken = default);
+
+    Task<bool> EliminarDespliegueAsync(
+        int idRelease, int idDespliegue, string motivo, CancellationToken cancellationToken = default);
+
+    /// <summary>Borra el release y todo lo que cuelga de el; libera los work items y los incidentes.</summary>
+    Task EliminarReleaseAsync(int idRelease, CancellationToken cancellationToken = default);
+
     Task AplicarEfectosTransicionAsync(int idRelease, string accion, CancellationToken cancellationToken = default);
 
     /// <summary>Marca la fecha de liberacion al desplegar a produccion.</summary>

@@ -41,7 +41,7 @@ public class ActualizarProyectoHandler(
             command.IdProyecto, command.Datos.Nombre.Trim(), command.Datos.IdCategoriaProyecto,
             command.Datos.IdResponsable, command.Datos.IdEquipo,
             command.Datos.FechaInicioPlan, command.Datos.FechaFinPlan, command.Datos.EsMantenimiento,
-            command.Datos.Administrado),
+            command.Datos.Administrado, command.Datos.FechaCompromisoObligatoria),
             cancellationToken);
 
         return await consultas.ObtenerProyectoAsync(command.IdProyecto, cancellationToken)

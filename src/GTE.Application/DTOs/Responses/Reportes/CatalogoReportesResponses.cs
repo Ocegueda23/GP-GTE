@@ -106,6 +106,67 @@ public class ReleasesReporteResponse
     public IReadOnlyList<ReleaseReporteItemResponse> Releases { get; set; } = [];
 }
 
+// ---------- R18 Costo por release ----------
+public class CostoReleaseItemResponse
+{
+    public int IdRelease { get; set; }
+    public string? Folio { get; set; }
+    public string Version { get; set; } = string.Empty;
+    public int IdProyecto { get; set; }
+    public string Proyecto { get; set; } = string.Empty;
+    public string Estatus { get; set; } = string.Empty;
+    public DateTime? FechaLiberacion { get; set; }
+    public int ItemsIncluidos { get; set; }
+
+    /// <summary>Suma de MinutosPresupuesto de los items (los que no tienen presupuesto suman 0).</summary>
+    public int MinutosPresupuesto { get; set; }
+
+    /// <summary>Lo capturado a mano en tblRegistroTiempo por los items del release.</summary>
+    public int MinutosRegistrados { get; set; }
+
+    /// <summary>
+    /// Exacto: cada registro x la tarifa vigente del nivel de QUIEN lo capturo, a la fecha del
+    /// registro (dbo.vwCostoRegistroTiempo, el mismo calculo de R08).
+    /// </summary>
+    public decimal CostoRegistrado { get; set; }
+
+    /// <summary>Minutos laborales En Proceso segun el historial de estatus (intervalos cerrados).</summary>
+    public int MinutosEnProceso { get; set; }
+
+    /// <summary>
+    /// Estimado: el historial no dice quien trabajo, asi que se valua con la tarifa del asignado
+    /// del item (vigente a su fecha de cierre, o de inicio/registro si sigue abierto).
+    /// </summary>
+    public decimal CostoEnProceso { get; set; }
+
+    /// <summary>
+    /// Costo del release sin contar dos veces: por item, lo registrado si el item tiene
+    /// registros de tiempo; si no, lo En Proceso.
+    /// </summary>
+    public decimal CostoTotal { get; set; }
+
+    /// <summary>Items cuyo costo se tomo de lo En Proceso porque nadie registro tiempo.</summary>
+    public int ItemsCostoEstimado { get; set; }
+
+    /// <summary>
+    /// Minutos que NO se pudieron valuar: registros de un usuario sin nivel o nivel sin tarifa
+    /// vigente (costo 0 en la vista) y tiempo En Proceso de items sin asignado o sin tarifa.
+    /// Mientras sea mayor a 0, CostoTotal esta subestimado.
+    /// </summary>
+    public int MinutosSinTarifa { get; set; }
+}
+
+public class CostoReleasesReporteResponse
+{
+    public DateOnly Desde { get; set; }
+    public DateOnly Hasta { get; set; }
+    public int TotalReleases { get; set; }
+    public decimal CostoTotal { get; set; }
+    public decimal CostoPromedioPorRelease { get; set; }
+    public int MinutosSinTarifa { get; set; }
+    public IReadOnlyList<CostoReleaseItemResponse> Releases { get; set; } = [];
+}
+
 // ---------- R06 Riesgos ----------
 public class RiesgoReporteItemResponse
 {
@@ -277,6 +338,8 @@ public class AuditoriaItemResponse
     public string Usuario { get; set; } = string.Empty;
     public string? Entidad { get; set; }
     public int? IdEntidad { get; set; }
+    /// <summary>Folio del registro afectado, cuando la entidad tiene (WorkItem, Release, Sprint, Proyecto, Ticket, Incidente, Solicitud).</summary>
+    public string? Folio { get; set; }
     public string Accion { get; set; } = string.Empty;
     public string? Detalle { get; set; }
     public DateTime Fecha { get; set; }

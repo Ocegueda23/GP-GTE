@@ -16,6 +16,9 @@ public class ProyectoItemResponse
 
     /// <summary>Equipo responsable del proyecto; el tablero de un equipo solo muestra los suyos.</summary>
     public int? IdEquipo { get; set; }
+
+    /// <summary>Los elementos de este proyecto llevan fecha compromiso obligatoria desde el alta.</summary>
+    public bool FechaCompromisoObligatoria { get; set; }
 }
 
 /// <summary>

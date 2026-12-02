@@ -91,7 +91,7 @@ export function DetalleIncidentePage() {
       </Link>
 
       <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap", mb: 1 }}>
+        <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", mb: 1 }}>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>{incidente.folio}</Typography>
           <Chip size="small" label={incidente.estatus} color={colorEstatusIncidente(incidente.idEstatus)} />
           <Chip size="small" label={incidente.severidad} color={colorSeveridad(incidente.idSeveridad)} />

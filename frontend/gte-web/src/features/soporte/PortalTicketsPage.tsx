@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
 import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
   Paper, Rating, Snackbar, Stack, Table,
@@ -39,14 +39,9 @@ function formatearFecha(iso: string | null): string {
 export function PortalTicketsPage() {
   const [modal, setModal] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: "success" | "error"; mensaje: string } | null>(null);
-  const [titulo, setTitulo] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [idCategoria, setIdCategoria] = useState<number | "">("");
-  const [idPrioridad, setIdPrioridad] = useState<number | "">("");
-  const [idUsuarioSolicitante, setIdUsuarioSolicitante] = useState<number | "">("");
-  const [idLocacion, setIdLocacion] = useState<number | "">("");
-  const [enviando, setEnviando] = useState(false);
   const [busqueda, setBusqueda] = useState("");
+  // El filtro corre con el valor diferido: escribir en el buscador no espera a repintar la lista.
+  const busquedaDiferida = useDeferredValue(busqueda);
   // Sin filtro = abiertos (todos menos Cerrado); "Todos" (-1) sigue disponible como opcion.
   const [filtroEstatus, setFiltroEstatus] = useState<number[]>([-1]);
   const clienteQuery = useQueryClient();
@@ -63,54 +58,30 @@ export function PortalTicketsPage() {
     queryKey: ["mis-tickets", filtroEstatus],
     queryFn: () => obtenerMisTickets(filtroEstatus),
   });
-  const miosFiltrados = (mios.data ?? []).filter((t) => {
-    const texto = busqueda.trim().toLowerCase();
-    if (!texto) return true;
-    return t.folio?.toLowerCase().includes(texto) || t.titulo.toLowerCase().includes(texto);
-  });
+  const miosFiltrados = useMemo(() => {
+    const texto = busquedaDiferida.trim().toLowerCase();
+    const lista = mios.data ?? [];
+    if (!texto) return lista;
+    return lista.filter((t) =>
+      t.folio?.toLowerCase().includes(texto) || t.titulo.toLowerCase().includes(texto));
+  }, [mios.data, busquedaDiferida]);
 
-  const valido = titulo.trim().length > 0 && idPrioridad !== "";
-
-  const mensajeVacio = (mios.data?.length ?? 0) === 0 && filtroEstatus.length === 0 && !busqueda.trim()
+  const mensajeVacio = (mios.data?.length ?? 0) === 0 && filtroEstatus.length === 0 && !busquedaDiferida.trim()
     ? "Aun no tienes tickets. Crea el primero con el boton Nuevo ticket."
     : "No hay tickets con estos filtros.";
 
-  const alExito = (mensaje: string) => {
+  // Estables (useCallback) para que FilaTicketMemo no se repinte por cada render de la pagina.
+  const alExito = useCallback((mensaje: string) => {
     setAviso({ tipo: "success", mensaje });
     void clienteQuery.invalidateQueries({ queryKey: ["mis-tickets"] });
-  };
-  const alError = (mensaje: string) => setAviso({ tipo: "error", mensaje });
-
-  const guardar = async () => {
-    if (!valido) return;
-    setEnviando(true);
-    try {
-      const { mensaje } = await crearTicket({
-        titulo: titulo.trim(),
-        descripcion: descripcion.trim() || null,
-        idCategoriaTicket: idCategoria === "" ? null : (idCategoria as number),
-        idPrioridad: idPrioridad as number,
-        idUsuarioSolicitante: idUsuarioSolicitante === "" ? null : (idUsuarioSolicitante as number),
-        idLocacion: idLocacion === "" ? null : (idLocacion as number),
-      });
-      setAviso({ tipo: "success", mensaje });
-      setModal(false);
-      setTitulo("");
-      setDescripcion("");
-      setIdCategoria("");
-      setIdPrioridad("");
-      setIdUsuarioSolicitante("");
-      setIdLocacion("");
-      await clienteQuery.invalidateQueries({ queryKey: ["mis-tickets"] });
-    } catch (error) {
-      setAviso({
-        tipo: "error",
-        mensaje: error instanceof ErrorApi ? error.message : "Error al registrar el ticket.",
-      });
-    } finally {
-      setEnviando(false);
-    }
-  };
+  }, [clienteQuery]);
+  const alError = useCallback((mensaje: string) => setAviso({ tipo: "error", mensaje }), []);
+  const alCerrarModal = useCallback(() => setModal(false), []);
+  const alCrearTicket = useCallback(async (mensaje: string) => {
+    setAviso({ tipo: "success", mensaje });
+    setModal(false);
+    await clienteQuery.invalidateQueries({ queryKey: ["mis-tickets"] });
+  }, [clienteQuery]);
 
   return (
     <Box sx={{ p: { xs: 1.5, sm: 2 } }}>
@@ -153,7 +124,7 @@ export function PortalTicketsPage() {
             </Paper>
           )}
           {miosFiltrados.map((t) => (
-            <FilaTicket key={t.idTicket} ticket={t} esMovil alExito={alExito} alError={alError} />
+            <FilaTicketMemo key={t.idTicket} ticket={t} esMovil alExito={alExito} alError={alError} />
           ))}
         </Stack>
       ) : (
@@ -183,7 +154,7 @@ export function PortalTicketsPage() {
                   </TableRow>
                 )}
                 {miosFiltrados.map((t) => (
-                  <FilaTicket key={t.idTicket} ticket={t} esMovil={false} alExito={alExito} alError={alError} />
+                  <FilaTicketMemo key={t.idTicket} ticket={t} esMovil={false} alExito={alExito} alError={alError} />
                 ))}
               </TableBody>
             </Table>
@@ -191,60 +162,15 @@ export function PortalTicketsPage() {
         </Paper>
       )}
 
-      <Dialog open={modal} onClose={() => setModal(false)} fullWidth maxWidth="sm" fullScreen={esMovil}>
-        <DialogTitle>Nuevo ticket</DialogTitle>
-        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: "12px !important" }}>
-          <TextField size="small" required label="Titulo" value={titulo}
-            onChange={(e) => setTitulo(e.target.value)}
-            slotProps={{ htmlInput: { maxLength: 200 } }} />
-          <ComboBuscable
-            label="Categoria"
-            value={idCategoria}
-            onChange={(v) => setIdCategoria(v as number | "")}
-            opciones={[
-              { valor: "", etiqueta: "Sin categoria" },
-              ...(catalogos.data?.categoriasTicket ?? []).map((c) => ({ valor: c.id, etiqueta: c.nombre })),
-            ]}
-          />
-          <ComboBuscable
-            label="Prioridad"
-            required
-            value={idPrioridad}
-            onChange={(v) => setIdPrioridad(v as number | "")}
-            opciones={(catalogos.data?.prioridades ?? []).map((p) => ({ valor: p.id, etiqueta: p.nombre }))}
-          />
-          <TextField size="small" label="Descripcion" multiline minRows={3}
-            value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
-          {esIngeniero && (
-            <>
-              <ComboBuscable
-                label="Usuario solicitante"
-                value={idUsuarioSolicitante}
-                onChange={(v) => setIdUsuarioSolicitante(v as number | "")}
-                opciones={[
-                  { valor: "", etiqueta: "Sin especificar" },
-                  ...(catalogos.data?.usuariosSolicitantes ?? []).map((u) => ({ valor: u.id, etiqueta: u.nombre })),
-                ]}
-              />
-              <ComboBuscable
-                label="Locacion"
-                value={idLocacion}
-                onChange={(v) => setIdLocacion(v as number | "")}
-                opciones={[
-                  { valor: "", etiqueta: "Sin especificar" },
-                  ...(catalogos.data?.locaciones ?? []).map((l) => ({ valor: l.id, etiqueta: l.nombre })),
-                ]}
-              />
-            </>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button color="error" onClick={() => setModal(false)}>Cancelar</Button>
-          <Button variant="contained" disabled={enviando || !valido} onClick={() => void guardar()}>
-            Enviar
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <ModalNuevoTicket
+        abierto={modal}
+        alCerrar={alCerrarModal}
+        alCrear={alCrearTicket}
+        alError={alError}
+        catalogos={catalogos.data}
+        esIngeniero={esIngeniero}
+        esMovil={esMovil}
+      />
 
       <Snackbar open={aviso !== null} autoHideDuration={5000} onClose={() => setAviso(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
@@ -253,6 +179,123 @@ export function PortalTicketsPage() {
         </Alert>
       </Snackbar>
     </Box>
+  );
+}
+
+type CatalogosBandeja = Awaited<ReturnType<typeof obtenerCatalogosBandeja>>;
+
+/**
+ * Formulario de alta con su PROPIO estado. Estaba dentro de PortalTicketsPage, y por eso cada
+ * tecla en Titulo/Descripcion volvia a pintar toda la lista de tickets del usuario: con unos
+ * cientos de filas (cada una con Tooltip, Chip, Rating y un Dialog) una letra tardaba segundos.
+ */
+function ModalNuevoTicket({ abierto, alCerrar, alCrear, alError, catalogos, esIngeniero, esMovil }: {
+  abierto: boolean;
+  alCerrar: () => void;
+  alCrear: (mensaje: string) => Promise<void>;
+  alError: (mensaje: string) => void;
+  catalogos: CatalogosBandeja | undefined;
+  esIngeniero: boolean;
+  esMovil: boolean;
+}) {
+  const [titulo, setTitulo] = useState("");
+  const [descripcion, setDescripcion] = useState("");
+  const [idCategoria, setIdCategoria] = useState<number | "">("");
+  const [idPrioridad, setIdPrioridad] = useState<number | "">("");
+  const [idUsuarioSolicitante, setIdUsuarioSolicitante] = useState<number | "">("");
+  const [idLocacion, setIdLocacion] = useState<number | "">("");
+  const [enviando, setEnviando] = useState(false);
+
+  const valido = titulo.trim().length > 0 && idPrioridad !== "";
+
+  const opcionesCategoria = useMemo(() => [
+    { valor: "" as number | "", etiqueta: "Sin categoria" },
+    ...(catalogos?.categoriasTicket ?? []).map((c) => ({ valor: c.id as number | "", etiqueta: c.nombre })),
+  ], [catalogos?.categoriasTicket]);
+  const opcionesPrioridad = useMemo(
+    () => (catalogos?.prioridades ?? []).map((p) => ({ valor: p.id as number | "", etiqueta: p.nombre })),
+    [catalogos?.prioridades]);
+  const opcionesSolicitante = useMemo(() => [
+    { valor: "" as number | "", etiqueta: "Sin especificar" },
+    ...(catalogos?.usuariosSolicitantes ?? []).map((u) => ({ valor: u.id as number | "", etiqueta: u.nombre })),
+  ], [catalogos?.usuariosSolicitantes]);
+  const opcionesLocacion = useMemo(() => [
+    { valor: "" as number | "", etiqueta: "Sin especificar" },
+    ...(catalogos?.locaciones ?? []).map((l) => ({ valor: l.id as number | "", etiqueta: l.nombre })),
+  ], [catalogos?.locaciones]);
+
+  const guardar = async () => {
+    if (!valido) return;
+    setEnviando(true);
+    try {
+      const { mensaje } = await crearTicket({
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim() || null,
+        idCategoriaTicket: idCategoria === "" ? null : (idCategoria as number),
+        idPrioridad: idPrioridad as number,
+        idUsuarioSolicitante: idUsuarioSolicitante === "" ? null : (idUsuarioSolicitante as number),
+        idLocacion: idLocacion === "" ? null : (idLocacion as number),
+      });
+      setTitulo("");
+      setDescripcion("");
+      setIdCategoria("");
+      setIdPrioridad("");
+      setIdUsuarioSolicitante("");
+      setIdLocacion("");
+      await alCrear(mensaje);
+    } catch (error) {
+      alError(error instanceof ErrorApi ? error.message : "Error al registrar el ticket.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <Dialog open={abierto} onClose={alCerrar} fullWidth maxWidth="sm" fullScreen={esMovil}>
+      <DialogTitle>Nuevo ticket</DialogTitle>
+      <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: "12px !important" }}>
+        <TextField size="small" required label="Titulo" value={titulo}
+          onChange={(e) => setTitulo(e.target.value)}
+          slotProps={{ htmlInput: { maxLength: 200 } }} />
+        <ComboBuscable
+          label="Categoria"
+          value={idCategoria}
+          onChange={(v) => setIdCategoria(v as number | "")}
+          opciones={opcionesCategoria}
+        />
+        <ComboBuscable
+          label="Prioridad"
+          required
+          value={idPrioridad}
+          onChange={(v) => setIdPrioridad(v as number | "")}
+          opciones={opcionesPrioridad}
+        />
+        <TextField size="small" label="Descripcion" multiline minRows={3}
+          value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
+        {esIngeniero && (
+          <>
+            <ComboBuscable
+              label="Usuario solicitante"
+              value={idUsuarioSolicitante}
+              onChange={(v) => setIdUsuarioSolicitante(v as number | "")}
+              opciones={opcionesSolicitante}
+            />
+            <ComboBuscable
+              label="Locacion"
+              value={idLocacion}
+              onChange={(v) => setIdLocacion(v as number | "")}
+              opciones={opcionesLocacion}
+            />
+          </>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button color="error" onClick={alCerrar}>Cancelar</Button>
+        <Button variant="contained" disabled={enviando || !valido} onClick={() => void guardar()}>
+          Enviar
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }
 
@@ -379,3 +422,6 @@ function FilaTicket({ ticket, esMovil, alExito, alError }: {
     </TableRow>
   );
 }
+
+/** Una fila solo se repinta si cambia su ticket: teclear en la pagina ya no la toca. */
+const FilaTicketMemo = memo(FilaTicket);

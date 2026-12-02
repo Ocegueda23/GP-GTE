@@ -158,7 +158,7 @@ export function ReglasNegocioPage() {
         )}
       </Stack>
 
-      <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: "wrap", gap: 1 }}>
+      <Stack direction="row" spacing={2} useFlexGap sx={{ mb: 3, flexWrap: "wrap", gap: 1 }}>
         <TextField
           select
           label="Proyecto"

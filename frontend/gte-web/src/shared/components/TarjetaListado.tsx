@@ -38,7 +38,7 @@ export function TarjetaListado({ encabezado, titulo, campos, acciones, tinte }: 
           : undefined,
       })}
     >
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", mb: 0.5 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", mb: 0.5 }}>
         {encabezado}
       </Stack>
 

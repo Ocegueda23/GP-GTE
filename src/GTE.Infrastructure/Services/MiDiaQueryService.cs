@@ -125,9 +125,10 @@ public class MiDiaQueryService(
                                         && i.FechaCompromiso.Value.Date < hoy).ToList(),
             ParaHoy = resto.Where(i => i.FechaCompromiso.HasValue
                                        && i.FechaCompromiso.Value.Date == hoy).ToList(),
-            Proximas = resto.Where(i => !i.FechaCompromiso.HasValue
-                                        || (i.FechaCompromiso.Value.Date > hoy
-                                            && i.FechaCompromiso.Value.Date <= hoy.AddDays(7))).ToList(),
+            // Proximas: todo lo que tiene fecha futura, aunque sea lejana, la mas cercana primero.
+            Proximas = resto.Where(i => i.FechaCompromiso.HasValue && i.FechaCompromiso.Value.Date > hoy)
+                .OrderBy(i => i.FechaCompromiso).ToList(),
+            SinFecha = resto.Where(i => !i.FechaCompromiso.HasValue).ToList(),
             MinutosHoy = minutosHoy,
             TotalAbiertos = abiertos.Count,
             TicketsAsignados = ticketsAsignados.Items,

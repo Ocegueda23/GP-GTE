@@ -27,6 +27,7 @@ import type { Artefacto, Respaldo } from "../../shared/api/entregas";
 import { obtenerCatalogosBandeja, invalidarVistasDeTrabajo } from "../../shared/api/workitems";
 import { useSesion } from "../../shared/api/sesion";
 import { formatearFecha } from "./formato";
+import { ModalAdministrarRelease } from "./ModalAdministrarRelease";
 
 /** Estatus En Preparacion: el unico en el que la entrega se puede seguir armando. */
 const EN_PREPARACION = 1;
@@ -84,6 +85,7 @@ export function DetalleReleasePage() {
   const [modalRechazo, setModalRechazo] = useState<number | null>(null);
   const [modalReabrir, setModalReabrir] = useState(false);
   const [motivoReabrir, setMotivoReabrir] = useState("");
+  const [modalAdmin, setModalAdmin] = useState(false);
   const [modalAutorizar, setModalAutorizar] = useState(false);
   const [motivoAutorizar, setMotivoAutorizar] = useState("");
   const [seleccionados, setSeleccionados] = useState<number[]>([]);
@@ -298,7 +300,7 @@ export function DetalleReleasePage() {
         <Stack direction={{ xs: "column", md: "row" }} spacing={2}
           sx={{ justifyContent: "space-between" }}>
           <Box>
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+            <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 {r.claveProyecto} {r.version}
               </Typography>
@@ -311,7 +313,7 @@ export function DetalleReleasePage() {
               {r.fechaLiberacion && ` - liberado ${formatearFecha(r.fechaLiberacion)}`}
             </Typography>
           </Box>
-          <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", alignItems: "flex-start" }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "flex-start" }}>
             {editable && (
               <>
                 <Button size="small" variant="outlined" onClick={() => {
@@ -338,6 +340,12 @@ export function DetalleReleasePage() {
                   Solicitar aprobacion
                 </Button>
               </>
+            )}
+            {puede("REL.Administrador") && (
+              <Button size="small" color="error" variant="outlined"
+                onClick={() => setModalAdmin(true)}>
+                Administrar
+              </Button>
             )}
             {/* Paso de autorizacion: acceso propio (REL.Autorizar), no el de firmar.
                 Da por cubiertas las firmas que sigan pendientes. */}
@@ -496,7 +504,7 @@ export function DetalleReleasePage() {
                           </Tooltip>}
                     </TableCell>
                     <TableCell>
-                      <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+                      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
                         <Typography variant="body2">{a.nombre}</Typography>
                         {a.versionArtefacto && (
                           <Chip size="small" variant="outlined" label={`v${a.versionArtefacto}`}
@@ -912,6 +920,19 @@ export function DetalleReleasePage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {puede("REL.Administrador") && (
+        <ModalAdministrarRelease
+          abierto={modalAdmin}
+          onClose={() => setModalAdmin(false)}
+          release={r}
+          usuarios={catalogos.data?.usuarios ?? []}
+          estatus={catalogosEntregas.data?.estatusRelease ?? []}
+          ambientes={matriz.data ?? []}
+          manejar={manejar}
+          onEliminado={() => { setModalAdmin(false); void refrescar(); navegar("/releases"); }}
+        />
+      )}
 
       <Dialog open={modalDespliegue} onClose={() => setModalDespliegue(false)} fullWidth maxWidth="xs">
         <DialogTitle>Registrar despliegue</DialogTitle>

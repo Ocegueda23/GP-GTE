@@ -71,6 +71,7 @@ public class CatalogosQueryService(FabricaContexto fabrica) : ICatalogosQuerySer
                     IdCategoriaProyecto = p.IdCategoriaProyecto,
                     CategoriaProyecto = p.IdCategoriaProyectoNavigation.Nombre,
                     IdEquipo = p.IdEquipo,
+                    FechaCompromisoObligatoria = p.FechaCompromisoObligatoria,
                 })
                 .ToListAsync(cancellationToken),
             Usuarios = await contexto.TblUsuario.AsNoTracking()

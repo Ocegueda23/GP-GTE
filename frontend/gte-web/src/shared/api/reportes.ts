@@ -166,6 +166,40 @@ export async function obtenerReporteReleases(desde: string, hasta: string, idPro
   return obtener<ReleasesReporte>("/api/v1/reportes/releases", armarParams({ desde, hasta, idProyecto }));
 }
 
+// ---------- R18 Costo por release ----------
+export interface CostoReleaseItem {
+  idRelease: number;
+  folio: string | null;
+  version: string;
+  idProyecto: number;
+  proyecto: string;
+  estatus: string;
+  fechaLiberacion: string | null;
+  itemsIncluidos: number;
+  minutosPresupuesto: number;
+  minutosRegistrados: number;
+  costoRegistrado: number;
+  minutosEnProceso: number;
+  costoEnProceso: number;
+  costoTotal: number;
+  itemsCostoEstimado: number;
+  minutosSinTarifa: number;
+}
+
+export interface CostoReleasesReporte {
+  desde: string;
+  hasta: string;
+  totalReleases: number;
+  costoTotal: number;
+  costoPromedioPorRelease: number;
+  minutosSinTarifa: number;
+  releases: CostoReleaseItem[];
+}
+
+export async function obtenerReporteCostoReleases(desde: string, hasta: string, idProyecto?: number | null) {
+  return obtener<CostoReleasesReporte>("/api/v1/reportes/costo-releases", armarParams({ desde, hasta, idProyecto }));
+}
+
 // ---------- R06 Riesgos ----------
 export interface RiesgoReporteItem {
   idRiesgo: number;
@@ -347,6 +381,7 @@ export interface AuditoriaItem {
   usuario: string;
   entidad: string | null;
   idEntidad: number | null;
+  folio: string | null;
   accion: string;
   detalle: string | null;
   fecha: string;
@@ -354,7 +389,7 @@ export interface AuditoriaItem {
 
 export async function obtenerReporteAuditoria(filtro: {
   desde?: string | null; hasta?: string | null; usuario?: string | null; entidad?: string | null;
-  page: number; pageSize: number;
+  busqueda?: string | null; page: number; pageSize: number;
 }) {
   return obtener<ResultadoPaginado<AuditoriaItem>>("/api/v1/reportes/auditoria", armarParams(filtro));
 }
@@ -639,4 +674,55 @@ export interface FiltroGanttActividades {
 
 export async function obtenerReporteGanttActividades(filtro: FiltroGanttActividades) {
   return obtener<GanttActividadesReporte>("/api/v1/reportes/gantt-actividades", armarParams({ ...filtro }));
+}
+
+// ---------- R19 Estado de proyectos ----------
+/** Espejo de GTE.Domain.Reportes.ColorSemaforo. */
+export const SEMAFORO = { verde: 1, ambar: 2, rojo: 3, gris: 4 } as const;
+
+export interface EstadoProyecto {
+  idProyecto: number;
+  clave: string;
+  nombre: string;
+  programa: string | null;
+  responsable: string | null;
+  estatus: string;
+  esMantenimiento: boolean;
+  fechaInicioPlan: string | null;
+  fechaFinPlan: string | null;
+  diasAtraso: number | null;
+  workItemsTotales: number;
+  workItemsTerminados: number;
+  workItemsAbiertos: number;
+  abiertosSinAsignar: number;
+  abiertosSinCompromiso: number;
+  abiertosVencidos: number;
+  porcentajeAvance: number;
+  porcentajeCalendario: number | null;
+  minutosPresupuesto: number;
+  minutosRegistrados: number;
+  bugsAbiertos: number;
+  riesgosAbiertos: number;
+  riesgosMaterializados: number;
+  ultimoRelease: string | null;
+  fechaUltimoRelease: string | null;
+  releasesEnPreparacion: number;
+  terminadosSinRelease: number;
+  ultimaActividad: string | null;
+  semaforo: number;
+  motivos: string[];
+}
+
+export interface EstadoProyectosReporte {
+  fechaCorte: string;
+  resumen: {
+    total: number; verdes: number; ambares: number; rojos: number; grises: number; sinActividad30Dias: number;
+  };
+  proyectos: EstadoProyecto[];
+  mantenimiento: EstadoProyecto[];
+}
+
+export async function obtenerReporteEstadoProyectos(incluirCerrados: boolean) {
+  return obtener<EstadoProyectosReporte>(
+    "/api/v1/reportes/estado-proyectos", armarParams({ incluirCerrados: incluirCerrados ? "true" : "false" }));
 }

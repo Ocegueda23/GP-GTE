@@ -5,6 +5,7 @@ using GTE.Domain.Exceptions;
 using GTE.Domain.Interfaces;
 using GTE.Domain.WorkItems;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace GTE.Application.WorkItems.Commands;
 
@@ -30,7 +31,9 @@ public class CambiarEstatusWorkItemHandler(
     IMotorWorkflow motor,
     IVerificadorPermisos permisos,
     INotificadorTiempoReal notificador,
-    IProveedorUsuarioActual proveedorUsuario) : IRequestHandler<CambiarEstatusWorkItemCommand, EstatusCambiadoResponse>
+    IProveedorUsuarioActual proveedorUsuario,
+    IServicioNotificaciones notificaciones,
+    ILogger<CambiarEstatusWorkItemHandler> logger) : IRequestHandler<CambiarEstatusWorkItemCommand, EstatusCambiadoResponse>
 {
     private const string Proceso = "WorkItem";
 
@@ -123,12 +126,48 @@ public class CambiarEstatusWorkItemHandler(
         await notificador.NotificarWorkItemActualizadoAsync(
             command.IdWorkItem, resultado.IdEstatusNuevo, cancellationToken);
 
+        if (resultado.IdEstatusNuevo == EstatusWorkItem.EnPruebas)
+        {
+            await NotificarPruebasPendientesAsync(estado, usuarioActual?.IdUsuario, cancellationToken);
+        }
+
         return new EstatusCambiadoResponse
         {
             IdEstatusAnterior = resultado.IdEstatusAnterior,
             IdEstatusNuevo = resultado.IdEstatusNuevo,
             Estatus = resultado.DescripcionEstatusNuevo
         };
+    }
+
+    /// <summary>
+    /// Avisa (In-App) a quienes pueden aprobar o rechazar pruebas en el proyecto
+    /// (WI.AprobarPruebas) que un elemento acaba de llegar a En Pruebas. No avisa a quien hizo
+    /// el cambio. El cambio de estatus ya quedo hecho: si el aviso falla se registra y no se
+    /// revierte ni se devuelve error al usuario.
+    /// </summary>
+    private async Task NotificarPruebasPendientesAsync(
+        EstadoWorkItem estado, int? idUsuarioActual, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var destinatarios = (await repositorio.ObtenerUsuariosConPermisoAsync(
+                    PermisosWorkItem.AprobarPruebas, estado.IdProyecto, cancellationToken))
+                .Where(id => id != idUsuarioActual)
+                .ToList();
+            if (destinatarios.Count == 0)
+            {
+                return;
+            }
+
+            await notificaciones.NotificarAsync(
+                destinatarios, $"Pruebas pendientes: {estado.Folio}",
+                $"{estado.Folio} paso a En Pruebas y espera revision.",
+                "WorkItem", estado.IdWorkItem, $"/wi/{estado.Folio}", cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo notificar las pruebas pendientes de {Folio}", estado.Folio);
+        }
     }
 
     private async Task<int?> ObtenerHorarioAsignadoAsync(EstadoWorkItem estado, CancellationToken cancellationToken)

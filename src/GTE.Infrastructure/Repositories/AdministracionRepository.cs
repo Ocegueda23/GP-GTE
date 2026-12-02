@@ -31,6 +31,7 @@ public class AdministracionRepository(FabricaContexto fabrica, AuditContext audi
             FechaFinPlan = datos.FechaFinPlan,
             EsMantenimiento = datos.EsMantenimiento,
             Administrado = datos.Administrado,
+            FechaCompromisoObligatoria = datos.FechaCompromisoObligatoria,
             UsuarioRegistro = Auditoria.Usuario,
             Activo = true
         };
@@ -66,6 +67,7 @@ public class AdministracionRepository(FabricaContexto fabrica, AuditContext audi
         entidad.FechaFinPlan = datos.FechaFinPlan;
         entidad.EsMantenimiento = datos.EsMantenimiento;
         entidad.Administrado = datos.Administrado;
+        entidad.FechaCompromisoObligatoria = datos.FechaCompromisoObligatoria;
         entidad.UsuarioMovto = Recortar(Auditoria.Usuario);
         entidad.FechaMovto = DateTime.Now;
         await contexto.SaveChangesAsync(cancellationToken);

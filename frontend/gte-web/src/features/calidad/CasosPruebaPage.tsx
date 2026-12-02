@@ -102,7 +102,7 @@ export function CasosPruebaPage() {
     <Box sx={{ p: 2 }}>
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>Casos de prueba</Typography>
 
-      <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: "wrap" }}>
+      <Stack direction="row" spacing={2} useFlexGap sx={{ mb: 2, flexWrap: "wrap" }}>
         <ComboBuscable
           label="Proyecto"
           required

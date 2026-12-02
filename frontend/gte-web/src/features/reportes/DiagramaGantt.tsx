@@ -398,7 +398,7 @@ export function LeyendaGantt() {
   ];
 
   return (
-    <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
+    <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
       {entradas.map((entrada) => {
         const clave = colorEstatus(entrada.id);
         const color = clave === "default"

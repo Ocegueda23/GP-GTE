@@ -48,7 +48,7 @@ public class CrearSolicitudHandler(
         var descripcion = string.IsNullOrWhiteSpace(command.Datos.Descripcion)
             ? null : sanitizador.Sanitizar(command.Datos.Descripcion);
 
-        var folio = await folios.GenerarAsync($"SOL-{DateTime.Today.Year}", cancellationToken: cancellationToken);
+        var folio = await folios.GenerarAsync("SOL", cancellationToken: cancellationToken);
 
         var idSolicitud = await repositorio.CrearAsync(new SolicitudNueva(
             folio, usuario.IdUsuario, command.Datos.Titulo.Trim(), descripcion,

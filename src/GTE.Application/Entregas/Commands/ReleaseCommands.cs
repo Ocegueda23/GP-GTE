@@ -49,7 +49,7 @@ public class CrearReleaseHandler(
         }
 
         var folio = await folios.GenerarAsync(
-            $"REL-{proyecto.Clave}-{DateTime.Today.Year}", 3, cancellationToken);
+            $"REL-{proyecto.Clave}", 3, cancellationToken);
 
         var id = await repositorio.CrearReleaseAsync(new ReleaseNuevo(
             command.Datos.IdProyecto, command.Datos.Version.Trim(), folio,
@@ -132,7 +132,7 @@ public class EnviarSprintAReleaseHandler(
             var infoProyecto = await workItems.ObtenerProyectoAsync(datos.IdProyecto, cancellationToken)
                 ?? throw new NotFoundException("Proyecto", datos.IdProyecto);
             var folio = await folios.GenerarAsync(
-                $"REL-{infoProyecto.Clave}-{DateTime.Today.Year}", 3, cancellationToken);
+                $"REL-{infoProyecto.Clave}", 3, cancellationToken);
 
             idRelease = await repositorio.CrearReleaseAsync(
                 new ReleaseNuevo(datos.IdProyecto, version, folio, null, null), cancellationToken);
@@ -454,7 +454,10 @@ public class AsignarLiderHandler(
 
         await permisos.ExigirPermisoAsync(PermisosEntregas.Crear, release.IdProyecto, cancellationToken);
 
-        if (release.IdEstatus is EstatusRelease.Liberado or EstatusRelease.Cancelado)
+        // El administrador de releases corrige el lider aun en estatus terminales
+        if (release.IdEstatus is EstatusRelease.Liberado or EstatusRelease.Cancelado
+            && !await permisos.TienePermisoAsync(
+                PermisosEntregas.Administrador, release.IdProyecto, cancellationToken))
         {
             throw new BusinessException(
                 "El lider no se puede cambiar en un release ya liberado o cancelado.");

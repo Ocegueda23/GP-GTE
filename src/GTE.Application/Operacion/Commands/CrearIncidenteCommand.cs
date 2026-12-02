@@ -38,7 +38,7 @@ public class CrearIncidenteHandler(
 {
     public async Task<IncidenteResponse> Handle(CrearIncidenteCommand command, CancellationToken cancellationToken)
     {
-        var folio = await folios.GenerarAsync($"INC-{DateTime.Today.Year}", cancellationToken: cancellationToken);
+        var folio = await folios.GenerarAsync("INC", cancellationToken: cancellationToken);
 
         var idIncidente = await repositorio.CrearAsync(new IncidenteNuevo(
             folio, command.Datos.IdProyecto, command.Datos.IdSeveridad,

@@ -82,6 +82,12 @@ public static class PermisosEntregas
     /// puede lo segundo tiene que poder nombrarse por separado en el rol.
     /// </summary>
     public const string Autorizar = "REL.Autorizar";
+
+    /// <summary>
+    /// Administracion total del release: forzar estatus, version, corregir o borrar
+    /// despliegues y eliminar por completo un release que sigue En Preparacion.
+    /// </summary>
+    public const string Administrador = "REL.Administrador";
 }
 
 /// <summary>Cadena de aprobacion estandar de un release.</summary>

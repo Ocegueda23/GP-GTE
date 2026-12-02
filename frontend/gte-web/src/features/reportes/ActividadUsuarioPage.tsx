@@ -48,7 +48,7 @@ export function ActividadUsuarioPage() {
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>Actividad diaria por usuario</Typography>
 
       <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+        <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
           <ComboBuscable
             label="Usuario"
             required
@@ -83,7 +83,7 @@ export function ActividadUsuarioPage() {
       {actividad.data && (
         <>
           <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-            <Stack direction="row" spacing={3} sx={{ alignItems: "baseline", flexWrap: "wrap" }}>
+            <Stack direction="row" spacing={3} useFlexGap sx={{ alignItems: "baseline", flexWrap: "wrap" }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{actividad.data.usuario}</Typography>
               <Typography variant="body2" color="text.secondary">
                 {formatearFecha(actividad.data.fechaInicio)} al {formatearFecha(actividad.data.fechaFin)}

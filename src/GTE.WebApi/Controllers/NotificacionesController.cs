@@ -13,11 +13,13 @@ namespace GTE.WebApi.Controllers;
 public class NotificacionesController(IMediator mediator) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<NotificacionResponse>>>> Obtener(
-        [FromQuery] bool soloNoLeidas, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<NotificacionesPaginaResponse>>> Obtener(
+        [FromQuery] bool soloNoLeidas, CancellationToken cancellationToken,
+        [FromQuery] int pagina = 1, [FromQuery] int tamano = 5)
     {
-        var resultado = await mediator.Send(new ObtenerNotificacionesQuery(soloNoLeidas), cancellationToken);
-        return Ok(ApiResponse<IReadOnlyList<NotificacionResponse>>.Exito(resultado));
+        var resultado = await mediator.Send(
+            new ObtenerNotificacionesQuery(soloNoLeidas, pagina, tamano), cancellationToken);
+        return Ok(ApiResponse<NotificacionesPaginaResponse>.Exito(resultado));
     }
 
     [HttpPut("{id:long}/leer")]

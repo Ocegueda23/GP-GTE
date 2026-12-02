@@ -110,6 +110,133 @@ public class EntregaRepository(FabricaContexto fabrica, AuditContext auditoria)
             idLiderAsignado?.ToString(), cancellationToken);
     }
 
+    public async Task AdministrarReleaseAsync(
+        int idRelease, string? version, int? idEstatus, string motivo,
+        CancellationToken cancellationToken = default)
+    {
+        await using var contexto = Fabrica.ConectarContexto<DbContextGTE>();
+        var entidad = await contexto.TblRelease
+            .FirstOrDefaultAsync(r => r.IdRelease == idRelease, cancellationToken)
+            ?? throw new InvalidOperationException($"Release {idRelease} no existe.");
+
+        var detalle = new List<string>();
+        if (!string.IsNullOrWhiteSpace(version) && version != entidad.Version)
+        {
+            detalle.Add($"Version {entidad.Version} -> {version}");
+            entidad.Version = version;
+        }
+        if (idEstatus.HasValue && idEstatus.Value != entidad.IdEstatusRelease)
+        {
+            detalle.Add($"Estatus {entidad.IdEstatusRelease} -> {idEstatus.Value}");
+            entidad.IdEstatusRelease = idEstatus.Value;
+            if (idEstatus.Value == EstatusRelease.EnPreparacion)
+            {
+                entidad.FechaLiberacion = null;
+            }
+        }
+        if (detalle.Count == 0)
+        {
+            return;
+        }
+
+        MarcarMovimiento(entidad);
+        await contexto.SaveChangesAsync(cancellationToken);
+        await RegistrarBitacoraAsync("Release", idRelease, "ADMIN_AJUSTE",
+            $"{string.Join("; ", detalle)}. Motivo: {motivo}", cancellationToken);
+    }
+
+    public async Task<bool> CorregirDespliegueAsync(
+        int idRelease, int idDespliegue, int idAmbiente, DateTime fecha, string? bitacora,
+        bool esRollback, bool exitoso, string motivo, CancellationToken cancellationToken = default)
+    {
+        await using var contexto = Fabrica.ConectarContexto<DbContextGTE>();
+        var entidad = await contexto.TblDespliegue
+            .FirstOrDefaultAsync(d => d.IdDespliegue == idDespliegue && d.IdRelease == idRelease,
+                cancellationToken);
+        if (entidad is null)
+        {
+            return false;
+        }
+
+        entidad.IdAmbiente = idAmbiente;
+        entidad.FechaInicio = fecha;
+        entidad.FechaFin = fecha;
+        entidad.Bitacora = bitacora;
+        entidad.EsRollback = esRollback;
+        entidad.IdEstatusDespliegue = exitoso ? EstatusDespliegue.Exitoso : EstatusDespliegue.Fallido;
+        await contexto.SaveChangesAsync(cancellationToken);
+
+        await RegistrarBitacoraAsync("Release", idRelease, "ADMIN_CORREGIR_DESPLIEGUE",
+            $"Despliegue {idDespliegue}. Motivo: {motivo}", cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> EliminarDespliegueAsync(
+        int idRelease, int idDespliegue, string motivo, CancellationToken cancellationToken = default)
+    {
+        await using var contexto = Fabrica.ConectarContexto<DbContextGTE>();
+        var entidad = await contexto.TblDespliegue
+            .FirstOrDefaultAsync(d => d.IdDespliegue == idDespliegue && d.IdRelease == idRelease,
+                cancellationToken);
+        if (entidad is null)
+        {
+            return false;
+        }
+
+        contexto.TblDespliegue.Remove(entidad);
+        await contexto.SaveChangesAsync(cancellationToken);
+
+        await RegistrarBitacoraAsync("Release", idRelease, "ADMIN_ELIMINAR_DESPLIEGUE",
+            $"Despliegue {idDespliegue}. Motivo: {motivo}", cancellationToken);
+        return true;
+    }
+
+    public async Task EliminarReleaseAsync(int idRelease, CancellationToken cancellationToken = default)
+    {
+        await using var contexto = Fabrica.ConectarContexto<DbContextGTE>();
+        await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
+
+        var entidad = await contexto.TblRelease
+            .FirstOrDefaultAsync(r => r.IdRelease == idRelease, cancellationToken)
+            ?? throw new InvalidOperationException($"Release {idRelease} no existe.");
+
+        foreach (var w in await contexto.TblWorkItem.Where(w => w.IdRelease == idRelease)
+                     .ToListAsync(cancellationToken))
+        {
+            w.IdRelease = null;
+        }
+        foreach (var i in await contexto.TblIncidente.Where(i => i.IdReleaseCausante == idRelease)
+                     .ToListAsync(cancellationToken))
+        {
+            i.IdReleaseCausante = null;
+        }
+
+        contexto.TblAprobacion.RemoveRange(contexto.TblAprobacion
+            .Where(a => a.Entidad == EntidadAprobacion && a.IdEntidad == idRelease));
+        contexto.TblDespliegue.RemoveRange(contexto.TblDespliegue.Where(d => d.IdRelease == idRelease));
+        contexto.TblBitacoraCambio.RemoveRange(
+            contexto.TblBitacoraCambio.Where(b => b.IdRelease == idRelease));
+        contexto.TblReleaseRespaldo.RemoveRange(
+            contexto.TblReleaseRespaldo.Where(r => r.IdRelease == idRelease));
+
+        // Primero se sueltan las reversas entre artefactos del propio release
+        var artefactos = await contexto.TblReleaseArtefacto
+            .Where(a => a.IdRelease == idRelease).ToListAsync(cancellationToken);
+        foreach (var a in artefactos)
+        {
+            a.IdArtefactoRollback = null;
+        }
+        await contexto.SaveChangesAsync(cancellationToken);
+
+        contexto.TblReleaseArtefacto.RemoveRange(artefactos);
+        contexto.TblRelease.Remove(entidad);
+        await contexto.SaveChangesAsync(cancellationToken);
+        await transaccion.CommitAsync(cancellationToken);
+
+        await RegistrarBitacoraAsync("Release", idRelease, "ADMIN_ELIMINAR_RELEASE",
+            $"{entidad.Version} ({entidad.Folio})", cancellationToken);
+    }
+
     public async Task AplicarEfectosTransicionAsync(
         int idRelease, string accion, CancellationToken cancellationToken = default)
     {

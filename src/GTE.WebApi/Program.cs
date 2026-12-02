@@ -187,6 +187,8 @@ builder.Services.AddScoped<GTE.Application.Interfaces.INotificacionQueryService,
 // Modulo Reportes (solo lectura, sin repositorio de escritura)
 builder.Services.AddScoped<GTE.Application.Interfaces.IReportesQueryService, GTE.Infrastructure.Services.ReportesQueryService>();
 builder.Services.AddSingleton<GTE.Application.Interfaces.IExportadorExcel, GTE.Infrastructure.Services.ExportadorExcelClosedXml>();
+builder.Services.AddSingleton<GTE.Application.Interfaces.IPlantillaCargaWorkItems, GTE.Infrastructure.Services.PlantillaCargaWorkItemsClosedXml>();
+builder.Services.AddScoped<GTE.Application.Interfaces.ICargaMasivaQueryService, GTE.Infrastructure.Services.CargaMasivaQueryService>();
 builder.Services.AddScoped<GTE.Application.Interfaces.IServicioNotificaciones, GTE.Infrastructure.Services.ServicioNotificaciones>();
 builder.Services.AddScoped<GTE.Application.Interfaces.INotificadorTiempoReal, GTE.WebApi.Hubs.NotificadorSignalR>();
 // Canal Correo: sin credenciales SMTP en este entorno, Smtp:Habilitado queda en false por
@@ -254,6 +256,39 @@ if (!hangfireDeshabilitado)
 }
 
 var app = builder.Build();
+
+// Ruta base de la SPA (frontend/gte-web/vite.config.ts: base "/GTE/"). IIS publica GTE en
+// sindet.mx/GTE y reenvia a este proceso conservando el prefijo; UsePathBase lo quita para que
+// el resto del pipeline (controladores, hubs, archivos estaticos) no lo vea. Las peticiones SIN
+// prefijo (clientes que llaman a /api/v1/... directo en el 5090) pasan igual que siempre.
+const string RutaBaseSpa = "/GTE";
+app.UsePathBase(RutaBaseSpa);
+// UseRouting explicito y DESPUES de UsePathBase: si no se llama, WebApplication lo inserta al
+// principio del pipeline, el enrutador ve la ruta con /GTE y ningun controlador coincide (la
+// peticion cae al fallback de la SPA y /GTE/api/... devuelve index.html).
+app.UseRouting();
+
+// Quien abre la SPA sin el prefijo (http://servidor:5090/ o un favorito viejo de una ruta de
+// la SPA) se lleva a la misma ruta bajo /GTE: el router del cliente solo conoce esa base.
+app.Use(async (contexto, siguiente) =>
+{
+    var peticion = contexto.Request;
+    var ruta = peticion.Path.Value ?? "/";
+    var esNavegacion = (HttpMethods.IsGet(peticion.Method) || HttpMethods.IsHead(peticion.Method))
+        && !peticion.PathBase.HasValue
+        && peticion.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase)
+        && !Path.HasExtension(ruta)
+        && !ruta.StartsWith("/api/", StringComparison.OrdinalIgnoreCase)
+        && !ruta.StartsWith("/hubs/", StringComparison.OrdinalIgnoreCase)
+        && !ruta.StartsWith("/swagger", StringComparison.OrdinalIgnoreCase)
+        && !ruta.Equals("/health", StringComparison.OrdinalIgnoreCase);
+    if (esNavegacion)
+    {
+        contexto.Response.Redirect($"{RutaBaseSpa}{ruta}{peticion.QueryString}");
+        return;
+    }
+    await siguiente();
+});
 
 if (!hangfireDeshabilitado)
 {
@@ -353,7 +388,12 @@ if (app.Environment.IsDevelopment())
 // el unico archivo que debe revalidarse en cada carga es index.html.
 static void ConfigurarCacheSpa(StaticFileResponseContext contexto)
 {
-    var esHtml = contexto.File.Name.EndsWith(".html", StringComparison.OrdinalIgnoreCase);
+    // sw.js y el manifest tambien se revalidan siempre: sw.js no tiene hash en el nombre y, si el
+    // navegador lo cacheara, un service worker nuevo nunca llegaria a los usuarios (PWA).
+    var nombre = contexto.File.Name;
+    var esHtml = nombre.EndsWith(".html", StringComparison.OrdinalIgnoreCase)
+        || nombre.Equals("sw.js", StringComparison.OrdinalIgnoreCase)
+        || nombre.Equals("manifest.webmanifest", StringComparison.OrdinalIgnoreCase);
     contexto.Context.Response.Headers.CacheControl = esHtml
         ? "no-cache, no-store, must-revalidate"
         : "public, max-age=31536000, immutable";

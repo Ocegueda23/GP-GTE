@@ -10,7 +10,8 @@ public record ProyectoNuevo(
     DateTime? FechaInicioPlan,
     DateTime? FechaFinPlan,
     bool EsMantenimiento,
-    bool Administrado);
+    bool Administrado,
+    bool FechaCompromisoObligatoria = false);
 
 public record ProyectoEdicion(
     int IdProyecto,
@@ -21,7 +22,8 @@ public record ProyectoEdicion(
     DateTime? FechaInicioPlan,
     DateTime? FechaFinPlan,
     bool EsMantenimiento,
-    bool Administrado);
+    bool Administrado,
+    bool FechaCompromisoObligatoria = false);
 
 /// <summary>Estado minimo necesario para validar y aplicar una transicion de estatus.</summary>
 public record EstadoProyecto(int IdProyecto, string? Folio, string Clave, int IdEstatus, bool Activo);

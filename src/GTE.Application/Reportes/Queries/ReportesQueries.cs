@@ -111,6 +111,20 @@ public class ObtenerReleasesReporteHandler(IReportesQueryService consultas, IVer
     }
 }
 
+// ---------- R18 Costo por release ----------
+public record ObtenerCostoReleasesQuery(DateOnly Desde, DateOnly Hasta, int? IdProyecto) : IRequest<CostoReleasesReporteResponse>;
+
+public class ObtenerCostoReleasesHandler(IReportesQueryService consultas, IVerificadorPermisos permisos)
+    : IRequestHandler<ObtenerCostoReleasesQuery, CostoReleasesReporteResponse>
+{
+    public async Task<CostoReleasesReporteResponse> Handle(ObtenerCostoReleasesQuery query, CancellationToken cancellationToken)
+    {
+        await permisos.ExigirPermisoAsync(PermisosReportes.VerCostos, null, cancellationToken);
+        ValidacionRangoFechas.Exigir(query.Desde, query.Hasta);
+        return await consultas.ObtenerCostoReleasesAsync(query.Desde, query.Hasta, query.IdProyecto, cancellationToken);
+    }
+}
+
 // ---------- R06 Riesgos ----------
 public record ObtenerRiesgosReporteQuery(int? IdProyecto) : IRequest<RiesgosReporteResponse>;
 
@@ -220,7 +234,7 @@ public class ObtenerFlujoReporteHandler(IReportesQueryService consultas, IVerifi
 
 // ---------- R14 Auditoria ----------
 public record ObtenerAuditoriaReporteQuery(
-    DateOnly? Desde, DateOnly? Hasta, string? Usuario, string? Entidad, int Page, int PageSize)
+    DateOnly? Desde, DateOnly? Hasta, string? Usuario, string? Entidad, int Page, int PageSize, string? Busqueda = null)
     : IRequest<PagedResult<AuditoriaItemResponse>>;
 
 public class ObtenerAuditoriaReporteHandler(IReportesQueryService consultas, IVerificadorPermisos permisos)
@@ -230,7 +244,7 @@ public class ObtenerAuditoriaReporteHandler(IReportesQueryService consultas, IVe
     {
         await permisos.ExigirPermisoAsync(PermisosReportes.VerAuditoria, null, cancellationToken);
         return await consultas.ObtenerAuditoriaAsync(
-            query.Desde, query.Hasta, query.Usuario, query.Entidad, query.Page, query.PageSize, cancellationToken);
+            query.Desde, query.Hasta, query.Usuario, query.Entidad, query.Page, query.PageSize, query.Busqueda, cancellationToken);
     }
 }
 
@@ -299,5 +313,23 @@ public class ObtenerTrabajoPendienteHandler(IReportesQueryService consultas, IVe
         return await consultas.ObtenerTrabajoPendienteAsync(
             query.IdEquipo, query.IdAsignado, query.IdProyecto, query.IdTipoWorkItem, query.Folio,
             query.IncluirSuspendidos, cancellationToken);
+    }
+}
+
+// ---------- R19 Estado de proyectos ----------
+
+public record ObtenerEstadoProyectosQuery(
+    int? IdPrograma, int? IdResponsable, int? IdEstatusProyecto, bool IncluirCerrados)
+    : IRequest<EstadoProyectosReporteResponse>;
+
+public class ObtenerEstadoProyectosHandler(IReportesQueryService consultas, IVerificadorPermisos permisos)
+    : IRequestHandler<ObtenerEstadoProyectosQuery, EstadoProyectosReporteResponse>
+{
+    public async Task<EstadoProyectosReporteResponse> Handle(
+        ObtenerEstadoProyectosQuery query, CancellationToken cancellationToken)
+    {
+        await permisos.ExigirPermisoAsync(PermisosReportes.Ver, null, cancellationToken);
+        return await consultas.ObtenerEstadoProyectosAsync(
+            query.IdPrograma, query.IdResponsable, query.IdEstatusProyecto, query.IncluirCerrados, cancellationToken);
     }
 }

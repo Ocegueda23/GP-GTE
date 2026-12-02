@@ -180,6 +180,42 @@ public class ReleasesController(IMediator mediator) : ControllerBase
             request.EsRollback ? "Rollback registrado." : "Despliegue registrado."));
     }
 
+    /// <summary>Administracion (REL.Administrador): fuerza version y/o estatus con motivo.</summary>
+    [HttpPut("releases/{id:int}/admin")]
+    public async Task<ActionResult<ApiResponse<ReleaseDetalleResponse>>> Administrar(
+        int id, [FromBody] AdministrarReleaseRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await mediator.Send(new AdministrarReleaseCommand(id, request), cancellationToken);
+        return Ok(ApiResponse<ReleaseDetalleResponse>.Exito(resultado, "Release actualizado."));
+    }
+
+    [HttpPut("releases/{id:int}/despliegues/{idDespliegue:int}")]
+    public async Task<ActionResult<ApiResponse<ReleaseDetalleResponse>>> CorregirDespliegue(
+        int id, int idDespliegue, [FromBody] CorregirDespliegueRequest request,
+        CancellationToken cancellationToken)
+    {
+        var resultado = await mediator.Send(
+            new CorregirDespliegueCommand(id, idDespliegue, request), cancellationToken);
+        return Ok(ApiResponse<ReleaseDetalleResponse>.Exito(resultado, "Despliegue corregido."));
+    }
+
+    [HttpPost("releases/{id:int}/despliegues/{idDespliegue:int}/baja")]
+    public async Task<ActionResult<ApiResponse<ReleaseDetalleResponse>>> EliminarDespliegue(
+        int id, int idDespliegue, [FromBody] MotivoRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await mediator.Send(
+            new EliminarDespliegueCommand(id, idDespliegue, request.Motivo), cancellationToken);
+        return Ok(ApiResponse<ReleaseDetalleResponse>.Exito(resultado, "Despliegue eliminado."));
+    }
+
+    /// <summary>Borra de la base un release En Preparacion (REL.Administrador).</summary>
+    [HttpDelete("releases/{id:int}")]
+    public async Task<ActionResult<ApiResponse<object>>> Eliminar(int id, CancellationToken cancellationToken)
+    {
+        await mediator.Send(new EliminarReleaseCommand(id), cancellationToken);
+        return Ok(ApiResponse<object>.Exito(new { }, "Release eliminado."));
+    }
+
     [HttpPost("releases/{id:int}/notas")]
     public async Task<ActionResult<ApiResponse<string>>> GenerarNotas(
         int id, CancellationToken cancellationToken)

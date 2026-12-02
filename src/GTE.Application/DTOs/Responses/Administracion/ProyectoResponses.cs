@@ -22,4 +22,5 @@ public class ProyectoResponse
     public DateTime? FechaFinReal { get; set; }
     public bool EsMantenimiento { get; set; }
     public bool Administrado { get; set; }
+    public bool FechaCompromisoObligatoria { get; set; }
 }

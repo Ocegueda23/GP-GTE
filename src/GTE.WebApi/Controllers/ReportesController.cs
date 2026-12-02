@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace GTE.WebApi.Controllers;
 
 /// <summary>
-/// Catalogo de reportes R01-R17 (Doctos/GTE-DocumentoMaestro.md seccion 13): lectura, sin
+/// Catalogo de reportes R01-R18 (Doctos/GTE-DocumentoMaestro.md seccion 13): lectura, sin
 /// comandos de escritura. Permisos: RPT.Ver (general), RPT.Costos (R08/R09), RPT.Auditoria
 /// (R14), RPT.Actividad (reporte previo de actividad diaria). Cada reporte tiene su
 /// endpoint de exportacion a Excel gemelo bajo "/exportar" (ClosedXML, mismos filtros).
@@ -131,6 +131,36 @@ public class ReportesController(IMediator mediator, IExportadorExcel exportador)
         var filas = r.Releases.Select(x => (IReadOnlyList<object?>)
             [x.Version, x.Folio, x.Proyecto, x.FechaLiberacion, x.DiasAprobacion, x.ItemsIncluidos]).ToList();
         return ArchivoExcel("Releases", encabezados, filas);
+    }
+
+    // ---------- R18 Costo por release (RPT.Costos) ----------
+    [HttpGet("costo-releases")]
+    public async Task<ActionResult<ApiResponse<CostoReleasesReporteResponse>>> ObtenerCostoReleases(
+        [FromQuery] DateOnly desde, [FromQuery] DateOnly hasta, [FromQuery] int? idProyecto, CancellationToken cancellationToken)
+    {
+        var resultado = await mediator.Send(new ObtenerCostoReleasesQuery(desde, hasta, idProyecto), cancellationToken);
+        return Ok(ApiResponse<CostoReleasesReporteResponse>.Exito(resultado));
+    }
+
+    [HttpGet("costo-releases/exportar")]
+    public async Task<IActionResult> ExportarCostoReleases(
+        [FromQuery] DateOnly desde, [FromQuery] DateOnly hasta, [FromQuery] int? idProyecto, CancellationToken cancellationToken)
+    {
+        var r = await mediator.Send(new ObtenerCostoReleasesQuery(desde, hasta, idProyecto), cancellationToken);
+        var encabezados = new[]
+        {
+            "Version", "Folio", "Proyecto", "Estatus", "Fecha liberacion", "Items", "Horas presupuesto",
+            "Horas registradas", "Costo registrado", "Horas en proceso", "Costo en proceso",
+            "Costo total", "Items costo estimado", "Horas sin tarifa",
+        };
+        var filas = r.Releases.Select(x => (IReadOnlyList<object?>)
+        [
+            x.Version, x.Folio, x.Proyecto, x.Estatus, x.FechaLiberacion, x.ItemsIncluidos,
+            AHoras(x.MinutosPresupuesto), AHoras(x.MinutosRegistrados), x.CostoRegistrado,
+            AHoras(x.MinutosEnProceso), x.CostoEnProceso, x.CostoTotal, x.ItemsCostoEstimado,
+            AHoras(x.MinutosSinTarifa),
+        ]).ToList();
+        return ArchivoExcel("CostoReleases", encabezados, filas);
     }
 
     // ---------- R06 Riesgos ----------
@@ -272,10 +302,11 @@ public class ReportesController(IMediator mediator, IExportadorExcel exportador)
     [HttpGet("auditoria")]
     public async Task<ActionResult<ApiResponse<GTE.Application.Common.PagedResult<AuditoriaItemResponse>>>> ObtenerAuditoriaReporte(
         [FromQuery] DateOnly? desde, [FromQuery] DateOnly? hasta, [FromQuery] string? usuario, [FromQuery] string? entidad,
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken cancellationToken = default)
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] string? busqueda = null,
+        CancellationToken cancellationToken = default)
     {
         var resultado = await mediator.Send(
-            new ObtenerAuditoriaReporteQuery(desde, hasta, usuario, entidad, page, pageSize), cancellationToken);
+            new ObtenerAuditoriaReporteQuery(desde, hasta, usuario, entidad, page, pageSize, busqueda), cancellationToken);
         return Ok(ApiResponse<GTE.Application.Common.PagedResult<AuditoriaItemResponse>>.Exito(resultado));
     }
 
@@ -414,6 +445,56 @@ public class ReportesController(IMediator mediator, IExportadorExcel exportador)
             new GanttExcel(desde, hasta, barras,
                 DescribirFiltrosGantt(r, desde, hasta, idProyecto, idAsignado, idSprint, agruparPor)));
         return File(contenido, TipoContenidoXlsx, "GanttActividades.xlsx");
+    }
+
+    // ---------- R19 Estado de proyectos ----------
+    [HttpGet("estado-proyectos")]
+    public async Task<ActionResult<ApiResponse<EstadoProyectosReporteResponse>>> ObtenerEstadoProyectos(
+        [FromQuery] int? idPrograma, [FromQuery] int? idResponsable, [FromQuery] int? idEstatusProyecto,
+        [FromQuery] bool incluirCerrados = false, CancellationToken cancellationToken = default)
+    {
+        var resultado = await mediator.Send(
+            new ObtenerEstadoProyectosQuery(idPrograma, idResponsable, idEstatusProyecto, incluirCerrados),
+            cancellationToken);
+        return Ok(ApiResponse<EstadoProyectosReporteResponse>.Exito(resultado));
+    }
+
+    [HttpGet("estado-proyectos/exportar")]
+    public async Task<IActionResult> ExportarEstadoProyectos(
+        [FromQuery] int? idPrograma, [FromQuery] int? idResponsable, [FromQuery] int? idEstatusProyecto,
+        [FromQuery] bool incluirCerrados = false, CancellationToken cancellationToken = default)
+    {
+        var r = await mediator.Send(
+            new ObtenerEstadoProyectosQuery(idPrograma, idResponsable, idEstatusProyecto, incluirCerrados),
+            cancellationToken);
+
+        var encabezados = new[]
+        {
+            "Clave", "Proyecto", "Programa", "Responsable", "Estatus", "Semaforo", "Motivos", "Fecha inicio plan",
+            "Fecha fin plan", "Dias de atraso", "% avance", "% calendario", "Work items", "Terminados", "Abiertos",
+            "Abiertos sin asignar", "Abiertos sin compromiso", "Abiertos vencidos", "Horas presupuesto",
+            "Horas registradas", "Bugs abiertos", "Riesgos abiertos", "Riesgos materializados", "Ultimo release",
+            "Fecha ultimo release", "Releases en preparacion", "Terminados sin release", "Ultima actividad",
+        };
+        static string Color(int s) => s switch { 1 => "Verde", 2 => "Ambar", 3 => "Rojo", _ => "Sin calificar" };
+        static IReadOnlyList<object?> Fila(EstadoProyectoResponse p) =>
+        [
+            p.Clave, p.Nombre, p.Programa, p.Responsable, p.Estatus, Color(p.Semaforo), string.Join("; ", p.Motivos),
+            p.FechaInicioPlan, p.FechaFinPlan, p.DiasAtraso, p.PorcentajeAvance, p.PorcentajeCalendario,
+            p.WorkItemsTotales, p.WorkItemsTerminados, p.WorkItemsAbiertos, p.AbiertosSinAsignar,
+            p.AbiertosSinCompromiso, p.AbiertosVencidos, AHoras(p.MinutosPresupuesto), AHoras(p.MinutosRegistrados),
+            p.BugsAbiertos, p.RiesgosAbiertos, p.RiesgosMaterializados, p.UltimoRelease, p.FechaUltimoRelease,
+            p.ReleasesEnPreparacion, p.TerminadosSinRelease, p.UltimaActividad,
+        ];
+
+        var filas = r.Proyectos.Select(Fila).ToList();
+        if (r.Mantenimiento.Count > 0)
+        {
+            filas.Add([]);
+            filas.Add(["PROYECTOS DE MANTENIMIENTO"]);
+            filas.AddRange(r.Mantenimiento.Select(Fila));
+        }
+        return ArchivoExcel("EstadoProyectos", encabezados, filas);
     }
 
     // ---------- R17 Trabajo pendiente ----------

@@ -47,6 +47,7 @@ export interface Proyecto {
   fechaFinReal: string | null;
   esMantenimiento: boolean;
   administrado: boolean;
+  fechaCompromisoObligatoria: boolean;
 }
 
 export interface AccionDisponible {
@@ -72,6 +73,7 @@ export async function crearProyecto(datos: {
   fechaFinPlan: string | null;
   esMantenimiento: boolean;
   administrado: boolean;
+  fechaCompromisoObligatoria: boolean;
 }) {
   return enviar<Proyecto>("post", "/api/v1/proyectos", datos);
 }
@@ -85,6 +87,7 @@ export async function actualizarProyecto(idProyecto: number, datos: {
   fechaFinPlan: string | null;
   esMantenimiento: boolean;
   administrado: boolean;
+  fechaCompromisoObligatoria: boolean;
 }) {
   return enviar<Proyecto>("put", `/api/v1/proyectos/${idProyecto}`, datos);
 }

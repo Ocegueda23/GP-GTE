@@ -63,7 +63,7 @@ public record ReleaseCongelado(int IdRelease, string Release, bool Liberado);
 /// <summary>Resumen de proyecto para reglas y folios.</summary>
 public record ProyectoResumen(
     int IdProyecto, string Clave, bool EsMantenimiento, bool Activo, int IdEstatusProyecto,
-    bool Administrado);
+    bool Administrado, bool FechaCompromisoObligatoria = false);
 
 /// <summary>Resumen de usuario para presupuesto y materializacion de tiempos.</summary>
 public record UsuarioResumen(int IdUsuario, int? IdNivel, int? IdHorario, bool Activo);

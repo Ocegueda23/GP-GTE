@@ -90,7 +90,7 @@ function FilaAlerta({ alerta, alAtender, atendiendo }: {
     >
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ alignItems: { sm: "center" } }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
             <Chip size="small" color={color} label={alerta.severidad} />
             <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{alerta.titulo}</Typography>
             {alerta.requiereGerencia && (
@@ -192,7 +192,7 @@ export function CentroMandoPage() {
       </Stack>
 
       <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
-        <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", rowGap: 1.5 }}>
+        <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", rowGap: 1.5 }}>
           <TextField size="small" type="number" label="Anio" value={anio} sx={{ width: 100 }}
             onChange={(e) => setAnio(Number(e.target.value))} />
           <TextField size="small" select label="Mes" value={mes} sx={{ width: 150 }}
@@ -215,7 +215,7 @@ export function CentroMandoPage() {
           {/* IT Health Score */}
           <Paper variant="outlined" sx={{ p: 2, mb: 2, borderLeft: 6, borderLeftColor: tonoSemaforo(datos.saludSemaforo) }}>
             <Typography variant="subtitle2" color="text.secondary">IT Health Score</Typography>
-            <Stack direction="row" spacing={2} sx={{ alignItems: "baseline", flexWrap: "wrap", rowGap: 1 }}>
+            <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: "baseline", flexWrap: "wrap", rowGap: 1 }}>
               <Typography sx={{ fontSize: 56, fontWeight: 800, lineHeight: 1.1, color: tonoSemaforo(datos.saludSemaforo) }}>
                 {formatearValor(datos.saludTi)}
               </Typography>

@@ -18,6 +18,13 @@ public interface IWorkItemRepository
 
     Task<UsuarioResumen?> ObtenerUsuarioAsync(int idUsuario, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Ids de los usuarios activos que tienen el permiso en el proyecto, con el mismo criterio
+    /// que IVerificadorPermisos: rol global (sin proyecto) o acotado a ese proyecto.
+    /// </summary>
+    Task<IReadOnlyList<int>> ObtenerUsuariosConPermisoAsync(
+        string clavePermiso, int idProyecto, CancellationToken cancellationToken = default);
+
     /// <summary>RN-GTE-015: minutos y puntos de presupuesto segun matriz complejidad x nivel (null si no hay fila).</summary>
     Task<PresupuestoMatriz?> ObtenerPresupuestoMatrizAsync(int idComplejidad, int idNivel, CancellationToken cancellationToken = default);
 
@@ -33,6 +40,14 @@ public interface IWorkItemRepository
 
     /// <summary>Efectos posteriores a una transicion exitosa (fechas, auditoria de movimiento, bitacora).</summary>
     Task AplicarEfectosTransicionAsync(int idWorkItem, string accion, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Carga masiva: crea todos los work items del lote (con su historial de estatus y su
+    /// tiempo registrado) en UNA transaccion; si algo falla no queda ninguno. Devuelve los
+    /// IdWorkItem en el mismo orden del lote.
+    /// </summary>
+    Task<IReadOnlyList<int>> ImportarCargaMasivaAsync(
+        IReadOnlyList<WorkItemCargaPlan> lote, CancellationToken cancellationToken = default);
 
     Task<int> RegistrarTiempoAsync(
         int idWorkItem,

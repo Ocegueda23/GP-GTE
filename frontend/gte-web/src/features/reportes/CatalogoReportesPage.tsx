@@ -1,7 +1,7 @@
 import { Fragment, useMemo, useState } from "react";
 import {
   Alert, Box, Button, Chip, FormControlLabel, LinearProgress, List, ListItemButton, ListItemText,
-  Paper, Stack, Switch, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+  Paper, Stack, Switch, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs,
   TextField, Tooltip, Typography,
 } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/Download";
@@ -26,17 +26,18 @@ import {
   obtenerReporteAuditoria, obtenerReporteActividadesTerminadas,
   type TicketTerminado, type TicketsTerminadosTotales,
   type IncidenteTerminado, type IncidentesTerminadosTotales,
-  obtenerReporteGanttActividades, obtenerReporteTrabajoPendiente,
+  obtenerReporteGanttActividades, obtenerReporteTrabajoPendiente, obtenerReporteCostoReleases,
   type TicketPendiente, type TicketsPendientesTotales,
   type IncidentePendiente, type IncidentesPendientesTotales,
   type AgrupacionGantt, type FiltroGanttActividades,
 } from "../../shared/api/reportes";
 import { DiagramaGantt, LeyendaGantt } from "./DiagramaGantt";
+import { ReporteEstadoProyectos } from "./ReporteEstadoProyectos";
 
 type ClaveReporte =
   | "productividad" | "horas" | "retrabajo" | "bugs" | "releases" | "riesgos"
   | "solicitantes" | "costos" | "rentabilidad" | "sla" | "kpis" | "carga" | "flujo" | "auditoria"
-  | "actividadesTerminadas" | "gantt" | "trabajoPendiente";
+  | "actividadesTerminadas" | "gantt" | "trabajoPendiente" | "costoReleases" | "estadoProyectos";
 
 /** Permiso 1:1 con el ExigirPermisoAsync de cada handler en GTE.Application.Reportes.Queries. */
 const REPORTES: { clave: ClaveReporte; titulo: string; permiso: string }[] = [
@@ -57,6 +58,8 @@ const REPORTES: { clave: ClaveReporte; titulo: string; permiso: string }[] = [
   { clave: "actividadesTerminadas", titulo: "R15 - Actividades terminadas", permiso: "RPT.Ver" },
   { clave: "gantt", titulo: "R16 - Gantt de actividades", permiso: "RPT.Ver" },
   { clave: "trabajoPendiente", titulo: "R17 - Trabajo pendiente", permiso: "RPT.Ver" },
+  { clave: "costoReleases", titulo: "R18 - Costo por release", permiso: "RPT.Costos" },
+  { clave: "estadoProyectos", titulo: "R19 - Estado de proyectos", permiso: "RPT.Ver" },
 ];
 
 function primerDiaMes(): string {
@@ -121,9 +124,9 @@ function ReporteProductividad() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="productividad" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="Productividad.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -171,9 +174,9 @@ function ReporteHoras() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => setIdEquipo(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesEquipo} />
+        <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => setIdEquipo(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesEquipo} />
         <BotonExportar ruta="horas-registradas" filtro={{ desde, hasta, idEquipo: idEquipo || null }} nombreArchivo="HorasRegistradas.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -213,9 +216,9 @@ function ReporteRetrabajo() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="retrabajo" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="Retrabajo.xlsx" />
         {consulta.data?.reaperturasSinDatos && <Chip size="small" label="Reaperturas: sin dato" />}
       </Stack>
@@ -260,9 +263,9 @@ function ReporteBugs() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="bugs-defectos" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="BugsDefectos.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -300,9 +303,9 @@ function ReporteReleases() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="releases" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="Releases.xlsx" />
         {consulta.data && <Chip size="small" label={`${consulta.data.totalReleases} releases - ${consulta.data.frecuenciaPorSemana}/semana`} />}
       </Stack>
@@ -329,6 +332,83 @@ function ReporteReleases() {
   );
 }
 
+const formatoMoneda = (n: number) => n.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+const aHoras = (min: number) => (min / 60).toFixed(1);
+
+/**
+ * R18: costo por release. Registrado = lo capturado en tiempos x tarifa del que lo capturo
+ * (exacto). En proceso = horas laborales en estatus En Proceso x tarifa del asignado (estimado).
+ * El total toma, por item, lo registrado y solo si no hay registro, lo En proceso.
+ */
+function ReporteCostoReleases() {
+  const [desde, setDesde] = useState(primerDiaMes());
+  const [hasta, setHasta] = useState(hoyIso());
+  const [idProyecto, setIdProyecto] = useState<number | "">("");
+  const { opcionesProyecto } = useProyectosEquipos();
+  const consulta = useQuery({
+    queryKey: ["reporte-costo-releases", desde, hasta, idProyecto],
+    queryFn: () => obtenerReporteCostoReleases(desde, hasta, idProyecto === "" ? null : idProyecto),
+  });
+
+  return (
+    <Stack spacing={2}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+        <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
+        <BotonExportar ruta="costo-releases" filtro={{ desde, hasta, idProyecto: idProyecto || null }} nombreArchivo="CostoReleases.xlsx" />
+        {consulta.data && (
+          <Chip size="small" label={`${consulta.data.totalReleases} releases - total ${formatoMoneda(consulta.data.costoTotal)} - promedio ${formatoMoneda(consulta.data.costoPromedioPorRelease)}`} />
+        )}
+      </Stack>
+      {consulta.isLoading && <LinearProgress />}
+      {consulta.isError && <Alert severity="error">No se pudo cargar el reporte.</Alert>}
+      {consulta.data && consulta.data.minutosSinTarifa > 0 && (
+        <Alert severity="warning">
+          {aHoras(consulta.data.minutosSinTarifa)} h no se pudieron valuar (usuario sin nivel o nivel sin tarifa vigente):
+          el costo esta subestimado.
+        </Alert>
+      )}
+      {consulta.data && (
+        <TableContainer component={Paper} variant="outlined">
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell>Release</TableCell><TableCell>Proyecto</TableCell><TableCell>Estatus</TableCell>
+                <TableCell align="right">Items</TableCell>
+                <TableCell align="right">H presupuesto</TableCell>
+                <TableCell align="right">H registradas</TableCell>
+                <TableCell align="right">Costo registrado</TableCell>
+                <TableCell align="right">H en proceso</TableCell>
+                <TableCell align="right">Costo en proceso</TableCell>
+                <TableCell align="right">Costo total</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {consulta.data.releases.map((r) => (
+                <TableRow key={r.idRelease} hover>
+                  <TableCell>{r.folio ?? r.version}</TableCell><TableCell>{r.proyecto}</TableCell><TableCell>{r.estatus}</TableCell>
+                  <TableCell align="right">{r.itemsIncluidos}</TableCell>
+                  <TableCell align="right">{aHoras(r.minutosPresupuesto)}</TableCell>
+                  <TableCell align="right">{aHoras(r.minutosRegistrados)}</TableCell>
+                  <TableCell align="right">{formatoMoneda(r.costoRegistrado)}</TableCell>
+                  <TableCell align="right">{aHoras(r.minutosEnProceso)}</TableCell>
+                  <TableCell align="right">{formatoMoneda(r.costoEnProceso)}</TableCell>
+                  <TableCell align="right">
+                    <Tooltip title={r.itemsCostoEstimado > 0 ? `${r.itemsCostoEstimado} item(s) sin registro de tiempo: se estimaron con horas en proceso` : "Todo sale de tiempo registrado"}>
+                      <span>{formatoMoneda(r.costoTotal)}{r.itemsCostoEstimado > 0 ? " *" : ""}</span>
+                    </Tooltip>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {consulta.data.releases.length === 0 && <TableRow><TableCell colSpan={10}><Typography color="text.secondary">Sin releases en el periodo.</Typography></TableCell></TableRow>}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+    </Stack>
+  );
+}
+
 function ReporteRiesgos() {
   const [idProyecto, setIdProyecto] = useState<number | "">("");
   const { opcionesProyecto } = useProyectosEquipos();
@@ -339,8 +419,8 @@ function ReporteRiesgos() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="riesgos" filtro={{ idProyecto: idProyecto || null }} nombreArchivo="Riesgos.xlsx" />
         {consulta.data && (
           <Stack direction="row" spacing={1}>
@@ -383,7 +463,7 @@ function ReporteSolicitantes() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
         <BotonExportar ruta="solicitantes" filtro={{ desde, hasta }} nombreArchivo="Solicitantes.xlsx" />
         {consulta.data?.satisfaccionSinDatos && <Chip size="small" label="Satisfaccion: sin dato" />}
@@ -421,9 +501,9 @@ function ReporteCostos() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <TextField size="small" type="number" label="Anio" value={anio} onChange={(e) => setAnio(Number(e.target.value))} sx={{ width: 100 }} />
-        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesProyecto} />
+        <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesProyecto} />
         <BotonExportar ruta="costos" filtro={{ anio, idProyecto: idProyecto || null }} nombreArchivo="Costos.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -470,7 +550,7 @@ function ReporteRentabilidad() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <TextField size="small" type="number" label="Anio" value={anio} onChange={(e) => setAnio(Number(e.target.value))} sx={{ width: 100 }} />
         <BotonExportar ruta="rentabilidad" filtro={{ anio }} nombreArchivo="Rentabilidad.xlsx" />
       </Stack>
@@ -506,7 +586,7 @@ function ReporteSla() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
         <BotonExportar ruta="sla" filtro={{ desde, hasta }} nombreArchivo="SLA.xlsx" />
         {consulta.data && <Chip size="small" label={`CSAT: ${consulta.data.csat ?? "s/d"}`} />}
@@ -560,7 +640,7 @@ function ReporteKpis() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <TextField size="small" type="number" label="Anio" value={anio} onChange={(e) => setAnio(Number(e.target.value))} sx={{ width: 100 }} />
         <TextField size="small" type="number" label="Comparar contra" value={anioComparativo} onChange={(e) => setAnioComparativo(e.target.value === "" ? "" : Number(e.target.value))} sx={{ width: 130 }} />
       </Stack>
@@ -605,8 +685,8 @@ function ReporteCarga() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
-        <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => setIdEquipo(v as number | "")} sx={{ minWidth: 220 }} opciones={opcionesEquipo} />
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+        <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => setIdEquipo(v as number | "")} sx={{ minWidth: { xs: 0, sm: 220 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesEquipo} />
         <BotonExportar ruta="carga-trabajo" filtro={{ idEquipo: idEquipo || null }} nombreArchivo="CargaTrabajo.xlsx" />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
@@ -653,9 +733,9 @@ function ReporteFlujo() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <ComboBuscable label="Proyecto (obligatorio)" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: 260 }}
+        <ComboBuscable label="Proyecto (obligatorio)" value={idProyecto} onChange={(v) => setIdProyecto(v as number | "")} sx={{ minWidth: { xs: 0, sm: 260 }, width: { xs: "100%", sm: "auto" } }}
           opciones={opcionesProyecto.filter((o) => o.valor !== "")} />
       </Stack>
       {idProyecto === "" && <Typography color="text.secondary">Selecciona un proyecto para ver su diagrama de flujo acumulado.</Typography>}
@@ -690,36 +770,41 @@ function ReporteAuditoria() {
   const [hasta, setHasta] = useState<string>("");
   const [usuario, setUsuario] = useState("");
   const [entidad, setEntidad] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const [page, setPage] = useState(1);
   const consulta = useQuery({
-    queryKey: ["reporte-auditoria", desde, hasta, usuario, entidad, page],
+    queryKey: ["reporte-auditoria", desde, hasta, usuario, entidad, busqueda, page],
     queryFn: () => obtenerReporteAuditoria({
-      desde: desde || null, hasta: hasta || null, usuario: usuario || null, entidad: entidad || null, page, pageSize: 50,
+      desde: desde || null, hasta: hasta || null, usuario: usuario || null, entidad: entidad || null,
+      busqueda: busqueda.trim() || null, page, pageSize: 50,
     }),
   });
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center" }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <BarraFechas desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
-        <TextField size="small" label="Usuario" value={usuario} onChange={(e) => setUsuario(e.target.value)} sx={{ width: 160 }} />
-        <TextField size="small" label="Entidad" value={entidad} onChange={(e) => setEntidad(e.target.value)} sx={{ width: 160 }} />
+        <TextField size="small" label="Usuario" value={usuario} onChange={(e) => { setUsuario(e.target.value); setPage(1); }} sx={{ width: 160 }} />
+        <TextField size="small" label="Entidad" value={entidad} onChange={(e) => { setEntidad(e.target.value); setPage(1); }} sx={{ width: 160 }} />
+        <TextField size="small" label="Buscar" placeholder="Folio, accion o detalle" value={busqueda}
+          onChange={(e) => { setBusqueda(e.target.value); setPage(1); }} sx={{ width: 260 }} />
       </Stack>
       {consulta.isLoading && <LinearProgress />}
       {consulta.isError && <Alert severity="error">No se pudo cargar el reporte.</Alert>}
       {consulta.data && (
         <TableContainer component={Paper} variant="outlined">
           <Table size="small">
-            <TableHead><TableRow><TableCell>Fecha</TableCell><TableCell>Usuario</TableCell><TableCell>Entidad</TableCell><TableCell>Accion</TableCell><TableCell>Detalle</TableCell></TableRow></TableHead>
+            <TableHead><TableRow><TableCell>Fecha</TableCell><TableCell>Usuario</TableCell><TableCell>Entidad</TableCell><TableCell>Folio</TableCell><TableCell>Accion</TableCell><TableCell>Detalle</TableCell></TableRow></TableHead>
             <TableBody>
               {consulta.data.items.map((a) => (
                 <TableRow key={a.idBitacora} hover>
                   <TableCell>{new Date(a.fecha).toLocaleString()}</TableCell><TableCell>{a.usuario}</TableCell>
                   <TableCell>{a.entidad ?? "-"}{a.idEntidad ? ` #${a.idEntidad}` : ""}</TableCell>
+                  <TableCell>{a.folio ?? "-"}</TableCell>
                   <TableCell>{a.accion}</TableCell><TableCell>{a.detalle ?? "-"}</TableCell>
                 </TableRow>
               ))}
-              {consulta.data.items.length === 0 && <TableRow><TableCell colSpan={5}><Typography color="text.secondary">Sin movimientos.</Typography></TableCell></TableRow>}
+              {consulta.data.items.length === 0 && <TableRow><TableCell colSpan={6}><Typography color="text.secondary">Sin movimientos.</Typography></TableCell></TableRow>}
             </TableBody>
           </Table>
         </TableContainer>
@@ -749,6 +834,7 @@ function ReporteActividadesTerminadas() {
   const [folio, setFolio] = useState("");
   const [pagina, setPagina] = useState(0);
   const [expandido, setExpandido] = useState<number | null>(null);
+  const [pestana, setPestana] = useState(0);
 
   const { opcionesProyecto, opcionesEquipo } = useProyectosEquipos();
   const catalogos = useQuery({ queryKey: ["catalogos-bandeja"], queryFn: obtenerCatalogosBandeja, staleTime: 5 * 60_000 });
@@ -791,7 +877,7 @@ function ReporteActividadesTerminadas() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
         <BarraFechas desde={desde} hasta={hasta}
           onDesde={(v) => { setDesde(v); setPagina(0); }} onHasta={(v) => { setHasta(v); setPagina(0); }} />
         <Stack direction="row" spacing={0.5}>
@@ -801,7 +887,7 @@ function ReporteActividadesTerminadas() {
           <Button size="small" variant="outlined" onClick={() => aplicarAtajo("anio")}>Año</Button>
         </Stack>
         <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => { setIdEquipo(v as number | ""); setPagina(0); }}
-          sx={{ minWidth: 180 }} opciones={opcionesEquipo} />
+          sx={{ minWidth: { xs: 0, sm: 180 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesEquipo} />
         <ComboBuscable label="Asignado" value={idAsignado} onChange={(v) => { setIdAsignado(v as number | ""); setPagina(0); }}
           sx={{ minWidth: 200 }} opciones={opcionesUsuario} />
         <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => { setIdProyecto(v as number | ""); setPagina(0); }}
@@ -822,8 +908,17 @@ function ReporteActividadesTerminadas() {
         </Alert>
       )}
 
-      {totales && (
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+      {consulta.data && (
+        <Tabs value={pestana} onChange={(_, v: number) => setPestana(v)} variant="scrollable" scrollButtons="auto"
+          sx={{ borderBottom: 1, borderColor: "divider" }}>
+          <Tab label={`Actividades (${totales?.items ?? 0})`} />
+          <Tab label={`Tickets (${consulta.data.totalesTickets.items})`} />
+          <Tab label={`Incidentes (${consulta.data.totalesIncidentes.items})`} />
+        </Tabs>
+      )}
+
+      {pestana === 0 && totales && (
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", gap: 1 }}>
           <Chip size="small" label={`Actividades: ${totales.items}`} />
           <Chip size="small" label={`En proceso: ${formatearMinutos(totales.minutosInvertidos)}`} />
           <Chip size="small" label={`Registrado: ${formatearMinutos(totales.minutosRegistrados)}`} />
@@ -837,7 +932,7 @@ function ReporteActividadesTerminadas() {
         </Stack>
       )}
 
-      {consulta.data && (
+      {pestana === 0 && consulta.data && (
         <TableContainer component={Paper} variant="outlined">
           <Table size="small">
             <TableHead>
@@ -926,7 +1021,7 @@ function ReporteActividadesTerminadas() {
         </TableContainer>
       )}
 
-      {items.length > FILAS_POR_PAGINA && (
+      {pestana === 0 && items.length > FILAS_POR_PAGINA && (
         <Stack direction="row" spacing={1}>
           <Button size="small" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)}>Anterior</Button>
           <Typography variant="body2" sx={{ alignSelf: "center" }}>
@@ -937,11 +1032,11 @@ function ReporteActividadesTerminadas() {
         </Stack>
       )}
 
-      {consulta.data && (
+      {pestana === 1 && consulta.data && (
         <SeccionTickets tickets={consulta.data.tickets} totales={consulta.data.totalesTickets}
           avisos={consulta.data.avisosTickets} />
       )}
-      {consulta.data && (
+      {pestana === 2 && consulta.data && (
         <SeccionIncidentes incidentes={consulta.data.incidentes} totales={consulta.data.totalesIncidentes}
           avisos={consulta.data.avisosIncidentes} />
       )}
@@ -958,7 +1053,7 @@ function TituloSeccion({ texto, chips, avisos }: {
       <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{texto}</Typography>
       {avisos.map((aviso) => <Alert key={aviso} severity="info">{aviso}</Alert>)}
       {avisos.length === 0 && (
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", gap: 1 }}>
           {chips.map((chip) => <Chip key={chip} size="small" label={chip} />)}
         </Stack>
       )}
@@ -1099,6 +1194,7 @@ function ReporteTrabajoPendiente() {
   const [incluirSuspendidos, setIncluirSuspendidos] = useState(true);
   const [pagina, setPagina] = useState(0);
   const [expandido, setExpandido] = useState<number | null>(null);
+  const [pestana, setPestana] = useState(0);
 
   const { opcionesProyecto, opcionesEquipo } = useProyectosEquipos();
   const catalogos = useQuery({ queryKey: ["catalogos-bandeja"], queryFn: obtenerCatalogosBandeja, staleTime: 5 * 60_000 });
@@ -1131,9 +1227,9 @@ function ReporteTrabajoPendiente() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
         <ComboBuscable label="Equipo" value={idEquipo} onChange={(v) => { setIdEquipo(v as number | ""); setPagina(0); }}
-          sx={{ minWidth: 180 }} opciones={opcionesEquipo} />
+          sx={{ minWidth: { xs: 0, sm: 180 }, width: { xs: "100%", sm: "auto" } }} opciones={opcionesEquipo} />
         <ComboBuscable label="Asignado" value={idAsignado} onChange={(v) => { setIdAsignado(v as number | ""); setPagina(0); }}
           sx={{ minWidth: 200 }} opciones={opcionesUsuario} />
         <ComboBuscable label="Proyecto" value={idProyecto} onChange={(v) => { setIdProyecto(v as number | ""); setPagina(0); }}
@@ -1157,8 +1253,17 @@ function ReporteTrabajoPendiente() {
         </Alert>
       )}
 
-      {totales && consulta.data && (
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+      {consulta.data && (
+        <Tabs value={pestana} onChange={(_, v: number) => setPestana(v)} variant="scrollable" scrollButtons="auto"
+          sx={{ borderBottom: 1, borderColor: "divider" }}>
+          <Tab label={`Actividades (${totales?.items ?? 0})`} />
+          <Tab label={`Tickets (${consulta.data.totalesTickets.items})`} />
+          <Tab label={`Incidentes (${consulta.data.totalesIncidentes.items})`} />
+        </Tabs>
+      )}
+
+      {pestana === 0 && totales && consulta.data && (
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", gap: 1 }}>
           <Chip size="small" label={`Corte: ${new Date(consulta.data.fechaCorte).toLocaleString()}`} />
           <Chip size="small" label={`Actividades: ${totales.items}`} />
           <Chip size="small" color={totales.vencidos > 0 ? "error" : "default"} label={`Vencidas: ${totales.vencidos}`} />
@@ -1168,7 +1273,7 @@ function ReporteTrabajoPendiente() {
         </Stack>
       )}
 
-      {consulta.data && (
+      {pestana === 0 && consulta.data && (
         <TableContainer component={Paper} variant="outlined">
           <Table size="small">
             <TableHead>
@@ -1238,7 +1343,7 @@ function ReporteTrabajoPendiente() {
         </TableContainer>
       )}
 
-      {items.length > FILAS_POR_PAGINA && (
+      {pestana === 0 && items.length > FILAS_POR_PAGINA && (
         <Stack direction="row" spacing={1}>
           <Button size="small" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)}>Anterior</Button>
           <Typography variant="body2" sx={{ alignSelf: "center" }}>
@@ -1249,11 +1354,11 @@ function ReporteTrabajoPendiente() {
         </Stack>
       )}
 
-      {consulta.data && (
+      {pestana === 1 && consulta.data && (
         <SeccionTicketsPendientes tickets={consulta.data.tickets} totales={consulta.data.totalesTickets}
           avisos={consulta.data.avisosTickets} />
       )}
-      {consulta.data && (
+      {pestana === 2 && consulta.data && (
         <SeccionIncidentesPendientes incidentes={consulta.data.incidentes} totales={consulta.data.totalesIncidentes}
           avisos={consulta.data.avisosIncidentes} />
       )}
@@ -1497,7 +1602,7 @@ function ReporteGantt() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}>
         <BarraFechas desde={desde} hasta={hasta}
           onDesde={alFiltrar(setDesde)} onHasta={alFiltrar(setHasta)} />
         <Stack direction="row" spacing={0.5}>
@@ -1532,7 +1637,7 @@ function ReporteGantt() {
 
       {consulta.data && (
         <>
-          <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
             <Chip size="small" label={`Actividades: ${totalItems}`} />
             <Chip size="small" color={consulta.data.totalEnProgreso > 0 ? "success" : "default"}
               label={`Sin cerrar: ${consulta.data.totalEnProgreso}`} />
@@ -1580,8 +1685,14 @@ export function CatalogoReportesPage() {
   }
 
   return (
-    <Box sx={{ display: "flex", p: 2, gap: 2 }}>
-      <Paper variant="outlined" sx={{ width: 240, flexShrink: 0 }}>
+    <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, p: 2, gap: 2 }}>
+      {/* Movil: el menu lateral de 240 px aplastaba el contenido; se cambia por un selector. */}
+      <TextField select size="small" label="Reporte" value={reporteActivo ?? ""}
+        onChange={(e) => setReporteElegido(e.target.value as ClaveReporte)}
+        slotProps={{ select: { native: true } }} sx={{ display: { xs: "flex", sm: "none" } }}>
+        {disponibles.map((r) => <option key={r.clave} value={r.clave}>{r.titulo}</option>)}
+      </TextField>
+      <Paper variant="outlined" sx={{ width: 240, flexShrink: 0, display: { xs: "none", sm: "block" } }}>
         <List dense>
           {disponibles.map((r) => (
             <ListItemButton key={r.clave} selected={reporteActivo === r.clave} onClick={() => setReporteElegido(r.clave)}>
@@ -1611,6 +1722,8 @@ export function CatalogoReportesPage() {
         {reporteActivo === "actividadesTerminadas" && <ReporteActividadesTerminadas />}
         {reporteActivo === "gantt" && <ReporteGantt />}
         {reporteActivo === "trabajoPendiente" && <ReporteTrabajoPendiente />}
+        {reporteActivo === "costoReleases" && <ReporteCostoReleases />}
+        {reporteActivo === "estadoProyectos" && <ReporteEstadoProyectos />}
       </Box>
     </Box>
   );

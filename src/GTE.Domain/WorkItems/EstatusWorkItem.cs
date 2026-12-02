@@ -63,6 +63,13 @@ public static class PermisosWorkItem
 
     /// <summary>Terminar un WorkItem de proyecto categoria Desarrollo sin pasar por En Pruebas.</summary>
     public const string SaltarPruebas = "WI.SaltarPruebas";
+
+    /// <summary>
+    /// Cargar work items historicos desde Excel (fechas de inicio/fin y horas ya trabajadas).
+    /// Es una via que escribe estatus y fechas directo, sin pasar por el motor de workflow,
+    /// por eso solo se siembra al rol Administrador y se asigna a mano a quien lo necesite.
+    /// </summary>
+    public const string CargaMasiva = "WI.CargaMasiva";
 }
 
 /// <summary>IDs de dbo.tblCategoriaProyecto (seed del script 01).</summary>

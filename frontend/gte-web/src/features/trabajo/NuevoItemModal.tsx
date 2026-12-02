@@ -61,8 +61,12 @@ export function NuevoItemModal({ abierto, catalogos, alCerrar, alExito, alError,
   const clienteQuery = useQueryClient();
   const esMovil = useEsMovil();
 
+  // El backend es quien decide; esto solo evita mandar una alta que va a rechazar.
+  const compromisoObligatorio = catalogos?.proyectos.find((p) => p.id === idProyecto)
+    ?.fechaCompromisoObligatoria === true;
+
   const valido = idProyecto !== "" && idTipo !== "" && idPrioridad !== "" && idComplejidad !== ""
-    && titulo.trim().length > 0;
+    && titulo.trim().length > 0 && (!compromisoObligatorio || compromiso !== "");
 
   // Comprometer al sprint desde el alta exige el permiso de planeacion (el backend lo valida
   // igual); sin el, el elemento nace en el backlog y se mueve desde el detalle del sprint.
@@ -219,9 +223,12 @@ export function NuevoItemModal({ abierto, catalogos, alCerrar, alExito, alError,
           type="date"
           label="Fecha compromiso"
           value={compromiso}
+          required={compromisoObligatorio}
           onChange={(e) => setCompromiso(e.target.value)}
           slotProps={{ inputLabel: { shrink: true } }}
-          helperText="Obligatoria para poder iniciar el elemento"
+          helperText={compromisoObligatorio
+            ? "Este proyecto exige fecha compromiso desde que se crea el elemento"
+            : "Obligatoria para poder iniciar el elemento"}
         />
       </DialogContent>
       <DialogActions>

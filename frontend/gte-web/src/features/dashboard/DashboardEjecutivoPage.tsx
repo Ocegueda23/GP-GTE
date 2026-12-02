@@ -198,7 +198,7 @@ export function DashboardEjecutivoPage() {
         </Stack>
 
         <Paper variant="outlined" sx={{ p: 1.5 }}>
-          <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", rowGap: 1.5 }}>
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", rowGap: 1.5 }}>
             <TextField size="small" type="number" label="Anio" value={anio} sx={{ width: 100 }}
               onChange={(e) => setAnio(Number(e.target.value))} />
             <TextField size="small" select label="Mes" value={mes} sx={{ width: 150 }}
@@ -319,7 +319,7 @@ export function DashboardEjecutivoPage() {
           </Grid>
 
           {/* Carga de trabajo */}
-          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1, flexWrap: "wrap", rowGap: 1 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Carga de trabajo</Typography>
             <TextField size="small" select label="Ordenar por" value={ordenCarga} sx={{ width: 180 }}
               onChange={(e) => setOrdenCarga(e.target.value as OrdenCarga)} slotProps={{ select: { native: true } }}>

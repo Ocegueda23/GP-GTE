@@ -37,7 +37,11 @@ public class MiDiaResponse
 
     public IReadOnlyList<MiDiaItemResponse> Vencidas { get; set; } = [];
     public IReadOnlyList<MiDiaItemResponse> ParaHoy { get; set; } = [];
+    /// <summary>Con fecha compromiso posterior a hoy, sin tope de dias; la mas cercana primero.</summary>
     public IReadOnlyList<MiDiaItemResponse> Proximas { get; set; } = [];
+
+    /// <summary>Pendientes sin fecha compromiso: no caben en ninguna de las listas por fecha.</summary>
+    public IReadOnlyList<MiDiaItemResponse> SinFecha { get; set; } = [];
 
     /// <summary>Minutos registrados por el usuario el dia de hoy.</summary>
     public int MinutosHoy { get; set; }

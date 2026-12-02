@@ -176,6 +176,22 @@ que quedo corriendo tambien se puede a mano:
 sc query GTE
 ```
 
+## 4.1 Publicar tambien por IIS (opcional): sindet.mx/GTE
+
+La SPA se construye con ruta base `/GTE/` y la API usa `UsePathBase("/GTE")`, asi que el
+mismo servicio responde en `http://SERVIDOR:5090/GTE/` y detras de IIS. IIS NO hospeda GTE:
+solo reenvia al servicio (que debe estar corriendo).
+
+1. Instalar en el servidor **URL Rewrite** y **Application Request Routing (ARR)**; en el nodo
+   del servidor de IIS Manager, ARR Cache > Server Proxy Settings > **Enable proxy**. Activar
+   tambien **WebSocket Protocol** (SignalR).
+2. Crear la aplicacion `GTE` dentro del sitio (ruta fisica `C:\inetpub\wwwroot\GTE`) y dejar en
+   esa carpeta SOLO el archivo `Doctos\IIS\web.config` de este repo. No copiar ahi `wwwroot` ni
+   el publish de la API: quien sirve la SPA es el servicio.
+3. Entrar a `https://DOMINIO/GTE/`. Abrir `http://SERVIDOR:5090/` redirige a `/GTE/`.
+
+Los despliegues siguen siendo solo `publicar.bat` hacia la carpeta del servicio.
+
 ## 5. Paso 4: firewall y verificacion
 
 1. Si el servidor tiene firewall de Windows activo, abrir el puerto configurado (5090 por
@@ -308,6 +324,7 @@ elimina automaticamente.
 | El servicio arranca pero se detiene solo / error de conexion a BD | `ConnectionStrings__bdsGTE` mal escrita, firewall de SQL Server (puerto 1433), o permisos insuficientes del login `svc_gte` | `logs/gte-*.log` junto al ejecutable; probar la misma cadena de conexion con `sqlcmd -S servidor -d bdsGTE -U svc_gte -P la-contrasena` |
 | Falla al arrancar con "Falta Jwt:ClaveFirma" | No se configuro `Jwt__ClaveFirma` en las variables de entorno del servicio (Paso 3) | `reg query "HKLM\SYSTEM\CurrentControlSet\Services\GTE" /v Environment` |
 | El puerto configurado no responde desde otras maquinas | Firewall de Windows bloqueando, o Kestrel escuchando solo en localhost | Revisar `appsettings.Production.json` (debe ser `0.0.0.0`, no `127.0.0.1`) y la regla de firewall del Paso 5 |
+| El navegador dice "rechazo la conexion" (ERR_CONNECTION_REFUSED) al abrir solo la IP o el nombre del servidor | Se escribio la direccion sin el puerto: el navegador usa el 80 (http) o el 443 (https) y GTE escucha en el de `appsettings.Production.json` (5090 por default) | Entrar con el puerto, `http://IP:5090/` (nunca `https://`: Kestrel solo sirve http). Para entrar sin puerto hay que publicarlo en el 80 detras de IIS o un proxy inverso, o cambiar el `Url` de Kestrel a `http://0.0.0.0:80` (y abrir ese puerto en el firewall) |
 | La pantalla de login carga pero un archivo `.js`/`.css` da 404 | El `publicar.bat` no llego a copiar `dist` a `wwwroot`, o se publico sin correr antes `npm run build` | Confirmar que `wwwroot/assets` tiene archivos en el servidor; volver a correr `publicar.bat` completo |
 | Nadie puede iniciar sesion en un ambiente recien instalado | Bootstrap de la primera contrasena, ver seccion 5 de este manual | `tblUsuario.PasswordHash` de la cuenta de Administrador sigue en `NULL` |
 | `GRANT EXECUTE` u otro paso del script `01_..._UsuarioServicio.sql` falla con "ya existe" en una corrida limpia | Normal si se corre dos veces -- el script es idempotente, la segunda vez todo es `SKIP` | Revisar la salida completa, no solo la ultima linea |

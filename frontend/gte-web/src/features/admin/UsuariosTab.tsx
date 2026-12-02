@@ -194,7 +194,7 @@ export function UsuariosTab() {
       await iniciarSuplantacion(suplantarUsuario.idUsuario, passwordPropia);
       // Recarga completa: hay que descartar todo el cache/estado cargado con la
       // identidad anterior (TanStack Query, Zustand) antes de operar como el suplantado.
-      window.location.href = "/";
+      window.location.href = import.meta.env.BASE_URL;
     } catch (error) {
       setErrorSuplantacion(error instanceof ErrorApi ? error.message : "No se pudo iniciar la suplantacion.");
     } finally {

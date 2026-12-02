@@ -17,6 +17,7 @@ import {
   type PresupuestoProyecto, type TarifaNivel,
 } from "../../shared/api/costeo";
 import { useSesion } from "../../shared/api/sesion";
+import { ConsultaCostoSeccion } from "./ConsultaCostoSeccion";
 
 function formatearMoneda(valor: number): string {
   return valor.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
@@ -63,8 +64,10 @@ export function CosteoTab() {
         alError={(m) => avisar(m, true)}
       />
 
+      <ConsultaCostoSeccion />
+
       <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 4, mb: 1 }}>Presupuesto y costo real</Typography>
-      <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+      <Stack direction="row" spacing={2} useFlexGap sx={{ mb: 2, flexWrap: "wrap", rowGap: 1.5 }}>
         <ComboBuscable
           label="Proyecto"
           value={idProyecto}

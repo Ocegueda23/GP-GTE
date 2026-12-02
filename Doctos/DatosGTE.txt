@@ -1,0 +1,325 @@
+-- Ajustes GTE
+no encuentro el catalogo para puesto , area etc 
+Trabajo en GTE (Gestor Tecnológico Empresarial), la plataforma que sustituye al Gestor de Proyectos WinForms de Interflo. El repositorio es C:\CODE\GTE (GitHub: Ocegueda23/GP-GTE, rama main).
+
+Antes de escribir código, lee en este orden:
+
+Doctos/PENDIENTES.md — estado actual, pendientes por prioridad, decisiones firmes y trampas técnicas ya resueltas. Es la fuente al día.
+CLAUDE.md (raíz del repo) — reglas duras de arquitectura y estilo.
+Doctos/GTE-DocumentoMaestro.md — solo las secciones del módulo que vayamos a tocar (es largo; no lo leas completo). 
+
+Correcciones 
+-- no se migraron los tiempos de los workitem
+-- la descripcion de la tarea no tiene el formato enriquecido debe permitir adjuntar imagenes del porta papeles.
+-- en la captura de hallazgos debe permitir adjuntar imagenes del porta papeles. 
+
+Reglas de negocios 
+-- Un desarrollador no puede modificar workitems de otros usuarios 
+-- El workitem no se puede cerrar si no ha pasado por las pruebas satisfactorias 
+-- El rol administrador puede terminar la tarea en cualquier momento 
+-- Solo el usuario QA puede aprobar o rechazar las pruebas 
+-- Un usuario no puede aprobar las pruebas de sus propios workitem 
+-- Un usuario con perfil administrador puede mover cualquier información, estatus  
+-- Una prueba no se puede rechazar si no tiene un hallazgo registrado 
+-- En la captura de hallazgos debe permitir adjuntar imagenes del porta papeles. 
+
+EN TICKETS 
+-- El ticket debe asignarse en automatico al ingeniero de soporte que lo esta registrando, debe registrar la solución y el tiempo que le llevo soluccionarlo 
+-- El ingeniero debe poder cerrar el ticket una vez que capture la solución y el tiempo requierido 
+
+
+.. PENDIENTES pruebas
+permite cerrar tareas sin , subtareas y pruebas - yo tengo usuario administrador solo validar 
+configurar-servicio-completo.bat SRVPROD\NASA *J8932a1.0
+Un usuario no puede modificar la tarea de otro usuario a menos que sea administrador
+un usuario no puede revertir el estatus terimanado, y no pueded modificar una tarea a menos que tenga acceso si ya esta terminada, solo su jefe puede reabrir y
+
+
+... Publicado 
+-- Agregar buscador en los combos  
+-- En la ventana Trabajo 
+	-- Inicializar el campo asignado, con el usuario que esta logeado 
+	-- Quitar del detalle de trabajo la columna presupuesto
+	-- Activar la opicion REGISTRAR TIEMPO  
+
+En el Formulario "Nuevo elemento de trabajo" 
+-- Inicializa prioridad en Media,
+	asignado con el usuario firmado 
+	SI el proyecto es de categoria TI, por default pon la fecha del hoy 
+	En el combo proyecto solo muestra los proyectos que le corresponen al usuario firmado 
+	En el menu acciones,  Agregar la funcionalidad de copiar workitem 
+	
+En mi dia: 
+-- ver los workitem, tikets, Solicitudes e incidencias  
+
+
+
+~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*
+Publicado  04  AGOSTO
+Experiencia UI
+	Nueva solitiud debe permitir capturar imagenes en el descripcion 
+	En registrar tiempo Agregar total de horas registradas.
+	Agregar buscadores en los catalogos
+	Agregar buscadores en las listas
+	Agregar orden en todos los grids 
+	El usuario no puede asignar la fecha compromiso pero no puede modificarla, amenos de que tenga el acceso (no esta respentando el acceso) 
+ 
+
+Mesa ayuda: agregar filtro de usuario y  filtrar por usuario frimado 
+Workitems: 
+	Todos los workitem de proyectos de categoria "Desarrollo" deben ser probados o revisandos, se pueden saltar las pruebas, si el usuario tiene acceso 
+	Los proyectos de categoria "ti" pueden saltarse las pruebas. 
+	
+	El usuario puede fijar la fecha compromiso pero no puede editarla, solo el administrador puede mover la fecha compromiso.
+	
+Proyectos:
+	Identificar proyectos administrados 
+	Solo los usuarios con acceso a crear workitem a proyectos administrados, pueden crear o eliminar tareas. 
+	Los demas solo pueden cambiar el estatus  
+
+Catalogos:
+	Agregar catalgos  puestos, areas
+	agregar el flujo Workflows
+	En revision de solicitudes no se puede ver la solictud 
+
+
+no realices ninguna prueba hasta haber construido cada pendiente 
+Actualiza el manual de usuario con las nuevas funcionalidades 
+no actualices los documentes hasta que se hayan cloncluido todas las pruebas satisfactorias 
+una vez terminadas todas las pruebas 
+
+	el usuario puede cambiar el estatus de las pruebas, validar pemisos primero 
+Metricas: 	Crear una pestaña con metricas 
+	Debe mostrar todos los empleados asignados al usuario firmado, por el mes actual 
+	Debe tener un selector de fechas para evaluar meses anteriores 
+	Me gustaría una etiqueta donde se Asigne el empleado del mes se muestre su fotografía 
+	Una lista que muestre el empleado del mes, del año en curso 
+	Agregar los totales (pendientes, en proceso, terminado, vencidos ) Workitems, insidensias, releases, Ticktes,  del mes,  
+	Una grafica con la carga total de todos los empleados 
+	Graficas: por eficiencia, entrega a tiempo, puntaje mensual, evaluación mensual  
+	Agregar los accesos necesarios para decidir quien puede ver que graficas 
+Tablero:
+	Necesito ver todos los equipos y usuarios al mismo tiempo, pero tener cuidado que un usuario no mueba una tarea que no le pertenece
+	En el gurpo terminado solo deja los items terminados en mes actual   
+
+Workitems:
+	Marca como tarea vencida cuando se registra fecha de hoy, debe marcarla hasta que realmente este vencida 
+	No se esta reflejando el tiempo transcurrido de las subtareas en la pestaña trabajo. 
+	Cuando se crea una solicitud con imagenes no se muestran en el workitem. 
+	agregar el dato de complegidad
+
+Mi día: 
+	Agregar todos los items , (solicitudes, tickets,requerimientos, releases, workitems etc) 
+
+Mesa de ayuda 
+	Quitar el estatus todos 
+	donde puedo ver los comentarios  del ticket se pasa a "espera de usuario"
+	
+DATOS:
+	Migrar tareas de robeto lopez 
+	Para efectos del calculo de kpis y tiempo invertido, que es lo correcto? registrar tiempo o registrar subtareas ? 
+	Que son los puntos de historia ? 
+	
+	?Agregar WORKITEM A RELEASE 
+	en release agregar evidencia del despliegue realizado 
+	
+RELEASE:
+	Agregar listado de busqueda para consultar todos los release y backlog 
+BACKLOG: RELEASE: 
+El listado quedo a media pantalla hay que moverlo al inicio, ( validar el flujo de las pantallas)
+En el listado hay que agregar la columnadel folio del release/backlog
+
+Release:
+Agrega una nueva funcionalidad para crear los releases necesarios apartir de un balcklg. esto es que cuando genere un nuevo release me de la opcion de 
+capturar un backlog y automaticamente me cree los releases necesarios con sus workitems. 
+quiero asegurar que en el despligue no me haga falta ningun workitem. antes de hacer cualquier modificación dime si esto es la manera correcta, o ya hay algo mas sencillo 
+
+Tablero: 
+Agregar la columna del sprint
+REPORTES:
+Reporte para el administrador/gerente para revisar la actividad diaria del usuario, quiero ver la actividad que tuvo un usuario en un rango de fechas, incluyendo las horas reales trabajadas 
+
+
+
+~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*
+Pendintes gestor1234 
+~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*
+AYUDA:
+++ Agrega la definición y casos de uso para cada tipo de workitem
+++ DEFINICION DE FLUJO DE PRUEBAS 
+
+Combo Proyectos: 
+++ En todos los combos que muestre la clave y nombre, expandir el combo un poco mas para que se pueda visualizar mejor 
+++ No mostrar proyectos cerrados en backlog, nuevas tareas, 
+++ El combo proyecto  no muestra el nombre del proyecto
+
+El campos comentarios:
+++ Habilitar la barra de herramientas para dar formato a texto 
+
+Trabajo: 
+++ No deje iniciar una tarea si el usuario firmado no esta asignado , validar tambien desde el grid
+
+BACKLOG:
+++ Permitir editar información de sprint fecha inicio y fin, siempre y cuando no este cerrado
+++ Un sprint cerrado no puede ser modificado 
+++ Agregar permisos:
+	Cerrar sprint 
+	Cambiar estatus sprint Activo a planeado 
+	Modificar sprint
+
+~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*
+1.17.0.0 
+++ Agregar un Query master table para todos los catálogos 
+++ Agregar todos los accesos a la pantalla de accesos (roles) 
+++ Base de conocimiento por proyecto ( revisar deudas tecnicas ) 
+	--me gustaría que la base de conocimiento estuviera expuesta al público de manera segura 
+	++ tambien quiero ver el mockup del glosario 
+-- Notificación de escritorio 
+
+REPORTES: 
+++ No se ven los accesos de los reportes en la pantalla de roles 
+++ No tengo permiso a reortes pero el sitio no muestra el mensaje correcto 
+ 
+MIS SOLICITUDES, MIS TICKETS, INCIDENTES 
+++ Agregar filtros 
+++ Mostrar por default los pendientes 
+
+Catalogos:
+++ Cuando hay muchas pestañas no se pueden ver y no se puede acceder a ellas, lo mismo en administración y Administrar catalogos 
+++ Modulo reglas de negocio 
+
+
+++ En la base de conocimiento no me permite guardar la imagen en la primera edición, esto ocaciona que se guarde version 1 y version 2
+++ en login agregar advertencia cuando este activas las mayusculas 
+ 
+~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*
+1.18.0.0 
+RELEASE 
+** En agregar artefacto agrega un con control como el de comentarios, para que el usuariao pueda agrear las "Instrucciones de implementación" debe ser un campo donde pueda capturar imagenes y formato de texto, 
+** Adicionalmente en este control de comentarios con fomrmatos permite agregar tablas ya sea que el usuario la pegue del portapapeles o las cree 
+** Una vez mandado a aprobacion agrega un boton para generear un reporte imprimible como el del documento anexo 
+** agregar el paso de rechazo en aprobacion para la corrrección del release 
+
+
+~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*
+1.19.0.0 
+CENTRO DE MANDO: 
+-- Agregar el artefacto como parte de la ayuda, pero solo los administradores tienen acceso a leerlo 
+
+~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*~*
+1.20.0.0
+Workitems
+-- Si el workitem actual es una subtarea, mostrar la tarea padre en el apartado de datos con un hiperlink 
+
+Administrador de catalogos
+-- Hay alguna manera que en el detalle de los catalogos configurables, se puedan ver los nombres en lugar del id ? 
+-- En los grid de los catálgos administrados, se puede mostrar la descripcion de las claves en lugar de los ids? 
+
+Controles 
+-- Unificar las acciones de los grids a iconos en todos los grids
+
+-- En base de conocimiento:
+	Agregar un permiso especial para eliminar artículos. 
+
+PRUEBAS:
+	En hallazgos tengo "Marcar corregido", pero puede que no sea un error, puede que haya sido alguna mal interpretacion del TESTER. 
+	Agregar una opcion para marcar que no es un error, debe tener el mismo flujo de marcar corregido pero obliga a capturar una razon del por que no es un error. 
+
+CATALOGO CASOS DE PREUBA 
+	Hay que sacarlo del menu de administracion 
+
+AGRUPAR MENU
+-- En secciones ordenadas y coheretes  
+
+EN ADMINISTRADOR DE CATALGOS: EN la configuración cambiar las etiquetas 
+-- Auto fecha (alta)      >  Fecha registro auto
+-- Auto usuario (alta)    >  Usuario registro auto
+-- Auto fecha (edicion)   >  Fecha edición auto
+-- Auto usuario (edicion) >  Usuario edición auto
+
+
+
+
+Antoint01
+-------------------------------------------------------------------------------------------
+-- ausencias , contemplar los horarios registrados 
+
+Releases:
+
+++	Necesito cambiar el flujo, en la primera pantalla debe aparecer el listado de raleases con filtros por proyecto, estatus y lider asignado.
+++	Se agrega al listado el usuario que creo el reléase, Líder asignado y la fecha en que se creo 
+++	Al seleccionar una fila abrir el detalle ( como lo hace la pestaña de trabajo)
+++	En la nueva ventana de detalle debe aparecer:
+++	El encabezado del reléase con los botones de edición 
+++	Campo para capturar al líder asignado 
+++	Instrucciones de implementación 
+++	Contenido 
+++	Respaldos previos 
+++	Artefactos  
+++	En este momento me permite eliminar Artefactos, contenido y respaldos, necesito que también me permita editar cuanto el release esta en preparación 
+++	en Artefactos deben capturar la versión que se eta liberando de cada artefacto 
+++	En una sección a la derecha mostrar la cadena de aprobación y la versión viva por ambiente 
+++	En el reporte de despliegue
+++	Hay que optimizar los espacios del reporte ya que esta consumiendo muchas hojas en la impresión , los espacios de las firmas son adecuados esos no los muevas
+++	Agregar arriba de proyecto al Líder asignado
+++	Quitar el campo de estatus 
+++	El Espacio del interlineado en los controles de los comentarios son muy grandes quítalos
+
+
+ctado algo inusual en tu actividad. Por tu seguridad, Google quiere verificar que eres tú.
+interflo.michelle.molina@gmail.com
+
+------------------------------------------------------------------------------------------
+-- Agregar la mecanica para la validación de licencias
+
+?? Dudas 
+-- Como se calcuan los tiempos en base a lo que el usuario captura o en base a la duración de la tarea
+	El nuevo dashboard promete resolver 
+
+METRICAS: DASHBOARD NUEVO
+	AGREGAR LOS INCIDENTES COMO PUNTOS MALOS 
+	
+Horarios extendidos
+-- El desarrollador tiene un horario, pero ultimamente se ha cargado el trabajo ayudame a pensar en una mecánica para que 
+	pueda regisrar horas de trabajo fuera de horario, pero me gustaria que todo su trabajo quede como suspendido despues de hora de salida.
+	si despues de eso tiene que serguir trabajando que abra nuevamente sus items 
+ 
+ 
+------------------------------------------------------------------------------------------
+ 
+ En Incidentes:
+- se requiere agregar un campo Categoria hay que crear el catalogo de catagorias Incidentes
+- el combo proyecto no muestra los proyectos aunque le haya dado acceso al usuario 
+WIFI	
+Dirección	hyZk7gb5wq
+Flowmexa_Invitados2	4aNxx9jrB7
+
+------------------------------------------------------------------------------------------
+Centro de mando 
+
+*Agregar equipo manda un mensaje de error poco claro 
+	- "Ocurrio un error inesperado. El equipo tecnico ya fue notificado.
+*Crear pantalla de captura para las metricas faltantes 
+	- Los de origen "Manual" (backups, cobertura de monitoreo, deuda técnica, capacitación...) no tienen fuente de datos hoy en GTE. Aparecen como "Sin datos" y no participan en el score — no es un bug, no hay pantalla de captura para ellos todavía.
+* Desarrollo e infraestrucura muestran  un mensaje:	... Que me hace falta configurar 
+	 Sin datos suficientes para evaluar el periodo (10 de 27 indicadores con dato). No se publica un score porque la muestra no lo sostiene. Lo que mas falta capturar: Cumplimiento de tiempos, Cumplimiento de objetivos, Calidad / retrabajo.
+------------------------------------------------------------------------------------------
+
+ El Rol solicitante no debe ver las siguientes opciones
+- Mi dia
+- Trabajo 
+- Tablero 
+- Ausencias
+- Dashboard ejecutivo 
+- Catalgos 
+
+- Los usuarios solicitantes no entran en la evaluacion de las metricas del equipo 
+ 
+ Mi dia:
+- En el bloque de releases mostrar el folio del release, que habra su ventana correspondiente en el release correspondiente 
+Reportes:
+- Agregar los filtros que tiene el R15 a todos los reportes ( Solo los que aplican)
+- R01: Agregar los filtros que tiene el R15 ( Solo los que aplican), la eficiencia marca un porcentaje mayor al 100% (no debe ser) validar por que lo esta haciendo y corregirlo 
+- R02: Minutos totales, cambialo a hrs totales 
+- R14: Agrega la columna folio, muestra el folio de cada entidad y agrega un filtro para esta columna 
+

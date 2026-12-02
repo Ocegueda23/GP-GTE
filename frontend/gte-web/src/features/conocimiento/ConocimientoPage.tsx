@@ -146,7 +146,7 @@ function ListaArticulos({ items }: { items: ArticuloLista[] }) {
     <Stack spacing={1.5}>
       {items.map((articulo) => (
         <Paper key={articulo.idArticuloConocimiento} variant="outlined" sx={{ p: 2 }}>
-          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", mb: 0.5 }}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", mb: 0.5 }}>
             <Typography
               component={RouterLink}
               to={`/conocimiento/${articulo.idArticuloConocimiento}`}

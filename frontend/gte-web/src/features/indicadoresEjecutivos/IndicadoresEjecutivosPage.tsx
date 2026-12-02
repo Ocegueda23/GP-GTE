@@ -92,7 +92,7 @@ function ContenidoWidget({ clave, datos }: { clave: ClaveWidget; datos: Indicado
   switch (clave) {
     case "kpis":
       return (
-        <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", rowGap: 1.5 }}>
+        <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", rowGap: 1.5 }}>
           <Tile titulo="Lead Time P50" valor={datos.leadCycleTime.leadTimeHorasP50.toFixed(1)} sufijo="h"
             explicacion="Horas laborales entre el registro y el cierre del elemento, mediana de los items terminados en el periodo." />
           <Tile titulo="Lead Time P85" valor={datos.leadCycleTime.leadTimeHorasP85.toFixed(1)} sufijo="h"
@@ -115,7 +115,7 @@ function ContenidoWidget({ clave, datos }: { clave: ClaveWidget; datos: Indicado
       );
     case "dora":
       return (
-        <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", rowGap: 1.5 }}>
+        <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", rowGap: 1.5 }}>
           <Tile titulo="Deployment Frequency" valor={datos.dora.deploymentsPorSemana.toFixed(2)} sufijo="/semana"
             explicacion="Despliegues exitosos a un ambiente PROD por semana, en el periodo." />
           <Tile titulo="Lead Time for Changes" valor={datos.dora.leadTimeCambiosSinDatos ? "Sin datos" : `${datos.dora.leadTimeCambiosHoras?.toFixed(1)} h`}
@@ -379,7 +379,7 @@ export function IndicadoresEjecutivosPage() {
         </Stack>
 
         <Paper variant="outlined" sx={{ p: 1.5 }}>
-          <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", alignItems: "center", rowGap: 1.5 }}>
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center", rowGap: 1.5 }}>
             <TextField size="small" type="number" label="Anio" value={anio} sx={{ width: 100 }}
               onChange={(e) => setAnio(Number(e.target.value))} />
             <TextField size="small" select label="Mes" value={mes} sx={{ width: 150 }}

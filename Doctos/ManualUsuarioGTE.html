@@ -931,6 +931,42 @@ table.ref-table tr:nth-child(even) td{background:#fafbfc;}
           normal (cambiar estatus, registrar tiempo, comentar) pero no dar de alta ni cancelar
           tareas nuevas. Úsalo en proyectos donde el alcance debe controlarse de cerca.
         </div>
+
+        <h3>Tipos de proyecto y sus características</h3>
+        <p>Al crear un proyecto se define su <strong>categoría</strong> (obligatoria) y dos casilleros
+          independientes: <strong>Proyecto de mantenimiento</strong> y <strong>Proyecto administrado</strong>.
+          La categoría y los casilleros se combinan libremente.</p>
+
+        <p><strong>Categoría</strong></p>
+        <table class="ref-table">
+          <thead>
+            <tr><th>Característica</th><th>Desarrollo</th><th>TI</th><th>Mantenimiento</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Para qué se usa</td><td>Construir software</td><td>Trabajo de infraestructura y servicios de TI</td><td>Dar soporte a algo que ya está operando</td></tr>
+            <tr><td>Pasar por En Pruebas antes de Terminado</td><td><strong>Sí.</strong> Terminar directo desde En Proceso requiere el permiso <em>Saltar pruebas</em></td><td>No</td><td>No</td></tr>
+            <tr><td>Fecha compromiso al crear un elemento</td><td>Vacía</td><td>Se propone la fecha de hoy (se puede cambiar)</td><td>Vacía</td></tr>
+            <tr><td>Complejidades que se ofrecen</td><td>Las de Desarrollo y las que no tienen categoría</td><td>Las de TI y las que no tienen categoría</td><td>Las de Mantenimiento y las que no tienen categoría</td></tr>
+          </tbody>
+        </table>
+
+        <p><strong>Casilleros</strong></p>
+        <table class="ref-table">
+          <thead>
+            <tr><th>Casillero</th><th>Qué cambia al marcarlo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Proyecto de mantenimiento</td><td>Es el soporte continuo de un sistema, sin fecha de término. Para terminar un elemento se necesita además el permiso <em>Terminar en mantenimiento</em>. En el proyecto aparece la etiqueta «Mantenimiento». En el reporte R19 (Estado de proyectos) va en una sección aparte, sin calificación por plazo ni avance.</td></tr>
+            <tr><td>Proyecto administrado</td><td>Crear un elemento requiere el permiso <em>Crear en administrado</em>, y cancelarlo requiere <em>Eliminar en administrado</em> además del permiso normal de eliminar.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="note warn">
+          La categoría <strong>Mantenimiento</strong> y el casillero <strong>Proyecto de mantenimiento</strong>
+          no son lo mismo. La categoría solo clasifica el proyecto y define qué complejidades se
+          ofrecen; el casillero es el que pide el permiso extra para terminar y mueve el proyecto a
+          la sección de mantenimiento del reporte R19. Revisa que ambos coincidan al crear el proyecto.
+        </div>
       </section>
 
       <section class="doc-section" id="admin-equipos">

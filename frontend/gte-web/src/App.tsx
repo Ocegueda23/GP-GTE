@@ -21,6 +21,7 @@ import { PanelNotasVersion } from "./features/notasVersion/PanelNotasVersion";
 import { BandejaPage } from "./features/trabajo/BandejaPage";
 import { DetallePage } from "./features/workitem/DetallePage";
 import { MiDiaPage } from "./features/midia/MiDiaPage";
+import { NotificacionesPage } from "./features/notificaciones/NotificacionesPage";
 import { PortalPage } from "./features/solicitudes/PortalPage";
 import { TriagePage } from "./features/triage/TriagePage";
 import { AusenciasPage } from "./features/ausencias/AusenciasPage";
@@ -45,6 +46,7 @@ import { CatalogoReportesPage } from "./features/reportes/CatalogoReportesPage";
 import { AdminPage } from "./features/admin/AdminPage";
 import { CasosPruebaPage } from "./features/calidad/CasosPruebaPage";
 import { WorkflowsPage } from "./features/admin/WorkflowsPage";
+import { CargaWorkItemsPage } from "./features/admin/CargaWorkItemsPage";
 import { CatalogosPage } from "./features/catalogos/CatalogosPage";
 import { CatalogosAdminPage } from "./features/catalogos/admin/CatalogosAdminPage";
 import { ManualUsuarioPage } from "./features/ayuda/ManualUsuarioPage";
@@ -117,6 +119,45 @@ function construirTema(modo: PaletteMode) {
     },
     components: {
       MuiPaper: { defaultProps: { elevation: 0 } },
+      // Movil (< sm): todo dialogo ocupa la pantalla completa, para que ningun formulario
+      // quede cortado o con margenes que roban ancho. Los que ya usan fullScreen no cambian.
+      MuiDialog: {
+        styleOverrides: {
+          paper: ({ theme }) => ({
+            [theme.breakpoints.down("sm")]: {
+              margin: 0,
+              width: "100%",
+              maxWidth: "100%",
+              height: "100%",
+              maxHeight: "100%",
+              borderRadius: 0,
+            },
+          }),
+        },
+      },
+      // Movil: una tabla suelta (sin TableContainer) hace scroll horizontal propio en vez de
+      // estirar la pagina. Dentro de un TableContainer se restaura el comportamiento normal
+      // (ese ya hace el scroll y puede tener encabezado fijo).
+      MuiTable: {
+        styleOverrides: {
+          root: ({ theme }) => ({
+            [theme.breakpoints.down("sm")]: {
+              display: "block",
+              overflowX: "auto",
+              maxWidth: "100%",
+            },
+          }),
+        },
+      },
+      MuiTableContainer: {
+        styleOverrides: {
+          root: ({ theme }) => ({
+            [theme.breakpoints.down("sm")]: {
+              "& > .MuiTable-root": { display: "table", overflowX: "visible" },
+            },
+          }),
+        },
+      },
       // Los titulos en oscuro van con el azul claro de identificadores del Dark+ para
       // separarlos del cuerpo de texto sin bajar el contraste. h6 queda fuera: lo usan
       // el titulo del AppBar y los encabezados de dialogo, que van sobre primary.
@@ -335,6 +376,7 @@ const SECCIONES_MENU: { seccion: string; opciones: OpcionMenu[] }[] = [
       { ruta: "/catalogos/admin", etiqueta: "Administrar catalogos", permiso: "ADM.CatalogoGenerico" },
       { ruta: "/admin", etiqueta: "Administracion", permiso: ["ADM.Usuarios", "ADM.Roles"] },
       { ruta: "/admin/workflows", etiqueta: "Workflows", permiso: "ADM.Workflows" },
+      { ruta: "/admin/carga-workitems", etiqueta: "Carga de work items", permiso: "WI.CargaMasiva" },
       { ruta: "/centro-mando/catalogo", etiqueta: "Indicadores de gestion", permiso: "GES.Administrar" },
     ],
   },
@@ -369,7 +411,8 @@ function CampanaNotificaciones() {
     }
   };
 
-  const pendientes = notificaciones.data ?? [];
+  const pendientes = notificaciones.data?.items ?? [];
+  const totalPendientes = notificaciones.data?.total ?? 0;
 
   return (
     <>
@@ -383,7 +426,7 @@ function CampanaNotificaciones() {
           }
         }}
       >
-        <Badge badgeContent={pendientes.length} color="error">
+        <Badge badgeContent={totalPendientes} max={99} color="error">
           <NotificationsIcon />
         </Badge>
       </IconButton>
@@ -405,12 +448,23 @@ function CampanaNotificaciones() {
             <ListItemText primary={notificacion.titulo} secondary={notificacion.mensaje} />
           </MenuItem>
         ))}
-        {pendientes.length > 0 && [
-          <Divider key="divisor" />,
+        <Divider key="divisor" />
+        <MenuItem
+          key="ver-todas"
+          onClick={() => {
+            setAnclaNotificaciones(null);
+            navegar("/notificaciones");
+          }}
+        >
+          {totalPendientes > pendientes.length
+            ? `Ver todas (${totalPendientes} pendientes)`
+            : "Ver todas las notificaciones"}
+        </MenuItem>
+        {pendientes.length > 0 && (
           <MenuItem key="marcar-todas" onClick={() => void marcarTodas()}>
             Marcar todas como leidas
-          </MenuItem>,
-        ]}
+          </MenuItem>
+        )}
       </Menu>
     </>
   );
@@ -538,7 +592,7 @@ function BarraSuperior({ alAbrirMenu, modo, alternarModo }: {
 
   const salirDeSuplantacion = async () => {
     await terminarSuplantacion();
-    window.location.href = "/";
+    window.location.href = import.meta.env.BASE_URL;
   };
 
   return (
@@ -651,6 +705,7 @@ function AplicacionAutenticada({ modo, alternarModo }: { modo: PaletteMode; alte
               <Routes>
                 <Route path="/" element={<Navigate to="/mi-dia" replace />} />
                 <Route path="/mi-dia" element={<MiDiaPage />} />
+                <Route path="/notificaciones" element={<NotificacionesPage />} />
                 <Route path="/trabajo" element={<BandejaPage />} />
                 <Route path="/wi/:folio" element={<DetallePage />} />
                 <Route path="/tablero" element={<TableroPage />} />
@@ -680,6 +735,7 @@ function AplicacionAutenticada({ modo, alternarModo }: { modo: PaletteMode; alte
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="/calidad/casos-prueba" element={<CasosPruebaPage />} />
                 <Route path="/admin/workflows" element={<WorkflowsPage />} />
+                <Route path="/admin/carga-workitems" element={<CargaWorkItemsPage />} />
                 <Route path="/conocimiento" element={<ConocimientoPage />} />
                 <Route path="/conocimiento/:id" element={<DetalleArticuloPage />} />
                 <Route path="/reglas-negocio" element={<ReglasNegocioPage />} />
@@ -703,7 +759,7 @@ export default function App() {
   return (
     <ThemeProvider theme={tema}>
       <CssBaseline />
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <Routes>
           {/*
             Base de conocimiento PUBLICA: fuera de GuardiaSesion a proposito (son las
