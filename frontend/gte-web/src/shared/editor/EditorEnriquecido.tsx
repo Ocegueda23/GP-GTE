@@ -6,16 +6,22 @@ import {
 import FormatBoldIcon from "@mui/icons-material/FormatBold";
 import FormatItalicIcon from "@mui/icons-material/FormatItalic";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
+import ChecklistIcon from "@mui/icons-material/Checklist";
 import GridOnIcon from "@mui/icons-material/GridOn";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import { TableKit } from "@tiptap/extension-table";
+import { Color } from "@tiptap/extension-text-style";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { useQueryClient } from "@tanstack/react-query";
 import { subirArchivo, subirArchivoBorrador, type Archivo } from "../api/archivos";
 import { ImagenProtegida } from "./ImagenProtegida";
 import { FontSize } from "./FontSize";
-import { ESTILOS_TABLA, ESTILOS_TEXTO_LARGO } from "./estilosTabla";
+import { Interlineado } from "./Interlineado";
+import { BotonInterlineado } from "./BotonInterlineado";
+import { BotonColorLetra } from "./BotonColorLetra";
+import { ESTILOS_CASILLAS, ESTILOS_PARRAFOS, ESTILOS_TABLA, ESTILOS_TEXTO_LARGO } from "./estilosTabla";
 import { normalizarHtmlLegado } from "./textoPlano";
 
 const TAMANOS_LETRA = ["12px", "14px", "16px", "18px", "24px"];
@@ -74,6 +80,10 @@ export function EditorEnriquecido({
       Placeholder.configure({ placeholder: placeholder ?? "" }),
       ImagenProtegida,
       FontSize,
+      Color,
+      Interlineado,
+      TaskList,
+      TaskItem.configure({ nested: true }),
       // Sin las extensiones de tabla registradas, ProseMirror descarta el <table> al pegar
       // y solo deja el texto suelto de las celdas: por eso el pegado desde Excel o Word
       // depende de esto, no de un manejador propio de portapapeles.
@@ -126,6 +136,7 @@ export function EditorEnriquecido({
       negrita: instancia.isActive("bold"),
       cursiva: instancia.isActive("italic"),
       lista: instancia.isActive("bulletList"),
+      casillas: instancia.isActive("taskList"),
       tabla: instancia.isActive("table"),
       tamanoLetra: (instancia.getAttributes("textStyle").fontSize as string | undefined) ?? "",
     }),
@@ -166,6 +177,12 @@ export function EditorEnriquecido({
           onClick={() => editor?.chain().focus().toggleBulletList().run()}>
           <FormatListBulletedIcon fontSize="small" />
         </IconButton>
+        <Tooltip title="Lista con casillas">
+          <IconButton size="small" color={activo.casillas ? "primary" : "default"}
+            onClick={() => editor?.chain().focus().toggleTaskList().run()}>
+            <ChecklistIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
         <FormControl size="small" variant="standard" sx={{ minWidth: 72, ml: 0.5 }}>
           <Select displayEmpty value={activo.tamanoLetra} onChange={cambiarTamano}
             sx={{ fontSize: 13 }}>
@@ -175,6 +192,8 @@ export function EditorEnriquecido({
             ))}
           </Select>
         </FormControl>
+        <BotonColorLetra editor={editor} />
+        <BotonInterlineado editor={editor} />
         {soportaTablas && (
           <Tooltip title="Tabla">
             <IconButton size="small" color={activo.tabla ? "primary" : "default"}
@@ -222,7 +241,9 @@ export function EditorEnriquecido({
         "& .editor-enriquecido p.is-editor-empty:first-of-type::before": {
           content: "attr(data-placeholder)", color: "text.disabled", float: "left", height: 0, pointerEvents: "none",
         },
+        ...ESTILOS_PARRAFOS,
         ...ESTILOS_TEXTO_LARGO,
+        ...ESTILOS_CASILLAS,
         ...(soportaTablas ? ESTILOS_TABLA : {}),
       }}>
         <EditorContent editor={editor} />

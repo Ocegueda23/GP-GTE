@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Box } from "@mui/material";
 import { descargarArchivoBlob } from "../api/archivos";
-import { ESTILOS_TABLA, ESTILOS_TEXTO_LARGO } from "./estilosTabla";
+import { ESTILOS_CASILLAS, ESTILOS_PARRAFOS, ESTILOS_TABLA, ESTILOS_TEXTO_LARGO } from "./estilosTabla";
 import { normalizarHtmlLegado } from "./textoPlano";
 
 interface Props {
@@ -71,11 +71,14 @@ export function ContenidoEnriquecido({ html, urlPublicaImagen }: Props) {
     <Box
       ref={contenedorRef}
       sx={{
-        "& p": { m: 0 },
-        "& p + p": { mt: 1 },
+        ...ESTILOS_PARRAFOS,
         "& .mencion": { color: "primary.main", fontWeight: 600 },
         "& img[data-guid]": { maxWidth: "100%", maxHeight: 320, borderRadius: 1, display: "block", mt: 0.5 },
         ...ESTILOS_TEXTO_LARGO,
+        ...ESTILOS_CASILLAS,
+        // Aqui solo se muestra: marcar la casilla no guardaria nada, asi que no se deja
+        // cambiar (se edita desde el editor).
+        "& ul[data-type='taskList'] input": { pointerEvents: "none" },
         ...ESTILOS_TABLA,
       }}
       dangerouslySetInnerHTML={{ __html: htmlNormalizado }}

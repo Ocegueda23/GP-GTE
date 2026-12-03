@@ -1,16 +1,23 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useState } from "react";
-import { Box, Button, IconButton, List, ListItemButton, ListItemText, Paper, Stack } from "@mui/material";
+import { Box, Button, IconButton, List, ListItemButton, ListItemText, Paper, Stack, Tooltip } from "@mui/material";
 import FormatBoldIcon from "@mui/icons-material/FormatBold";
 import FormatItalicIcon from "@mui/icons-material/FormatItalic";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
+import ChecklistIcon from "@mui/icons-material/Checklist";
 import { EditorContent, ReactRenderer, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import Mention from "@tiptap/extension-mention";
+import { Color, TextStyle } from "@tiptap/extension-text-style";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import type { SuggestionKeyDownProps, SuggestionProps } from "@tiptap/suggestion";
 import { useQueryClient } from "@tanstack/react-query";
 import { subirArchivo } from "../../shared/api/archivos";
 import { ImagenProtegida } from "../../shared/editor/ImagenProtegida";
+import { Interlineado } from "../../shared/editor/Interlineado";
+import { BotonInterlineado } from "../../shared/editor/BotonInterlineado";
+import { BotonColorLetra } from "../../shared/editor/BotonColorLetra";
+import { ESTILOS_CASILLAS, ESTILOS_PARRAFOS } from "../../shared/editor/estilosTabla";
 import type { CatalogoItem } from "../../shared/api/workitems";
 
 interface ItemMencion {
@@ -124,6 +131,11 @@ export function EditorComentario({
       StarterKit,
       Placeholder.configure({ placeholder: placeholder ?? "Escribe un comentario..." }),
       ImagenProtegida,
+      TextStyle,
+      Color,
+      Interlineado,
+      TaskList,
+      TaskItem.configure({ nested: true }),
       Mention.configure({
         HTMLAttributes: { class: "mencion" },
         suggestion: crearSugerenciaMenciones(usuarios),
@@ -165,6 +177,7 @@ export function EditorComentario({
       negrita: instancia.isActive("bold"),
       cursiva: instancia.isActive("italic"),
       lista: instancia.isActive("bulletList"),
+      casillas: instancia.isActive("taskList"),
     }),
   });
 
@@ -189,16 +202,22 @@ export function EditorComentario({
           onClick={() => editor.chain().focus().toggleBulletList().run()}>
           <FormatListBulletedIcon fontSize="small" />
         </IconButton>
+        <Tooltip title="Lista con casillas">
+          <IconButton size="small" color={activo.casillas ? "primary" : "default"}
+            onClick={() => editor.chain().focus().toggleTaskList().run()}>
+            <ChecklistIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <BotonColorLetra editor={editor} />
+        <BotonInterlineado editor={editor} />
       </Stack>
       <Box sx={{
         border: "1px solid", borderColor: "divider", borderRadius: 1, p: 1, minHeight: 80,
         "& .editor-comentario": { outline: "none" },
-        // Los <p> del editor traian el margen vertical por default del navegador (1em
-        // arriba y abajo), asi que dos renglones de un comentario se veian separados por
-        // un espacio en blanco enorme. Se aprieta el interlineado y solo se deja aire
-        // entre parrafos, no alrededor de cada uno.
-        "& .editor-comentario p": { margin: 0, lineHeight: 1.45 },
-        "& .editor-comentario p + p": { marginTop: "0.4em" },
+        // Mismos parrafos compactos que la vista (ContenidoEnriquecido): lo que se ve al
+        // capturar es lo que se ve -- y se imprime -- despues.
+        ...ESTILOS_PARRAFOS,
+        ...ESTILOS_CASILLAS,
         "& .editor-comentario ul, & .editor-comentario ol": { margin: "0.2em 0", paddingLeft: "1.4em" },
         "& .editor-comentario li p": { margin: 0 },
         "& .editor-comentario p.is-editor-empty:first-of-type::before": {
